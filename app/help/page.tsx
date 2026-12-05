@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import Link from "next/link";
 import CircleOfFifths from "../home/circle-of-fifths";
 
 function parseMarkdownTable(markdown: string): string[][] {
@@ -22,11 +21,8 @@ export default async function HelpPage() {
   return (
     <main className="min-h-screen px-4 py-6 sm:px-10 sm:py-12">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8">
           <h1 className="text-3xl font-semibold">Help</h1>
-          <Link href="/" className="rounded bg-gray-200 px-3 py-1 text-black hover:bg-gray-300">
-            Home
-          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">

@@ -42,6 +42,14 @@ type JpsFolder = {
   folders: JpsFolder[];
 };
 
+const DEFAULT_CREATE_SCRIPT = `#============================以下为描述头定义==========================
+V: 1.0
+B:
+D: C
+P: 4/4
+#============================以下开始简谱主体==========================
+Q: `;
+
 function filterFolders(folders: JpsFolder[], filter: string): JpsFolder[] {
   if (!filter) {
     return folders;
@@ -236,7 +244,7 @@ function FolderTree({
 }
 
 export default function ScriptWorkspace({ createPage = false }: { createPage?: boolean }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(createPage ? DEFAULT_CREATE_SCRIPT : "");
   const [svgs, setSvgs] = useState<string[]>([]);
   const [renderedText, setRenderedText] = useState<string | null>(null);
   const [folders, setFolders] = useState<JpsFolder[]>([]);
@@ -244,7 +252,9 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   const [fileFilter, setFileFilter] = useState("");
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [lastSavedText, setLastSavedText] = useState<string | null>(null);
-  const [lastExportedText, setLastExportedText] = useState("");
+  const [lastExportedText, setLastExportedText] = useState(
+    createPage ? DEFAULT_CREATE_SCRIPT : "",
+  );
   const [fileError, setFileError] = useState("");
   const [renderError, setRenderError] = useState("");
   const [semitoneShift, setSemitoneShift] = useState("0");
@@ -438,6 +448,10 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   }, [text, renderRevision]);
 
   async function handlePreview() {
+    if (createPage && !/^Q:\s*\S/m.test(text)) {
+      return;
+    }
+
     if (renderedText === text && svgs.length > 0) {
       setRenderError("");
       setPreview(true);
@@ -923,6 +937,8 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     text.trim().length > 0 && renderedText === text && !isRenderingSelectedFile;
   const isValidSemitoneShift =
     semitoneShift.trim() !== "" && Number.isInteger(Number(semitoneShift));
+  const canPreviewCreateScript =
+    !createPage || /^Q:\s*\S/m.test(text);
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
@@ -1065,7 +1081,8 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 type="button"
                 onClick={mode === "preview" ? handleScript : handlePreview}
                 aria-label={mode === "preview" ? "Switch to script" : "Switch to preview"}
-                className={`${buttonClass(false)} whitespace-nowrap`}
+                disabled={mode === "script" && !canPreviewCreateScript}
+                className={`${buttonClass(false)} whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60`}
               >
                 {mode === "preview" ? "Script" : "Preview"}
               </button>
