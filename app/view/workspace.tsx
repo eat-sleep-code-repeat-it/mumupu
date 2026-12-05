@@ -925,7 +925,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     semitoneShift.trim() !== "" && Number.isInteger(Number(semitoneShift));
 
   return (
-    <main className="flex h-dvh flex-col overflow-hidden">
+    <main className="flex h-dvh flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
       <div className="relative flex min-h-0 flex-1">
         {!createPage && (isSidebarVisible || isMobileSidebarOpen) && (
           <>
@@ -1186,7 +1186,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                     {renderError}
                   </div>
                 ) : (
-                  <div className="h-full w-full overflow-auto bg-gray-100 p-4">
+                  <div className="h-full w-full overflow-auto bg-gray-100 p-2 sm:p-4">
                     <div className="mx-auto max-w-[1000px]">
                       {svgs.map((page, index) => (
                         <div
@@ -1247,7 +1247,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
               event.currentTarget.close();
             }
           }}
-          className="h-[90vh] w-[min(96vw,1100px)] max-w-none overflow-hidden rounded-lg border-0 p-0 shadow-xl backdrop:bg-black/50"
+          className="inset-0 m-0 h-screen w-screen max-h-screen max-w-none overflow-hidden border-0 p-0 shadow-xl backdrop:bg-black/50"
         >
           <div className="flex h-full flex-col bg-white">
             <div className="flex justify-end border-b border-gray-200 p-2">

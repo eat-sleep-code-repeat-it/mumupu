@@ -20,7 +20,7 @@ export default async function HelpPage() {
   const [headers = [], ...rows] = parseMarkdownTable(markdown);
 
   return (
-    <main className="min-h-screen px-6 py-12 sm:px-10">
+    <main className="min-h-screen px-4 py-6 sm:px-10 sm:py-12">
       <div className="mx-auto max-w-5xl">
         <div className="mb-8 flex items-center justify-between">
           <h1 className="text-3xl font-semibold">Help</h1>
