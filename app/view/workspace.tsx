@@ -879,6 +879,13 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     return Math.min(maximumWidth, Math.max(160, width));
   }
 
+  function adjustSemitoneShift(amount: number) {
+    const current = semitoneShift.trim() === "" ? 0 : Number(semitoneShift);
+    const next = Number.isInteger(current) ? current + amount : amount;
+    setSemitoneShift(String(next));
+    setTransposeError("");
+  }
+
   function handleResizeStart(event: ReactPointerEvent<HTMLDivElement>) {
     event.preventDefault();
     resizeCleanupRef.current?.();
@@ -1022,13 +1029,15 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
         <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2 sm:p-3 md:p-4">
           <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              <Link
-                href={createPage ? "/" : "/create"}
-                onNavigate={handleCreatePageNavigation}
-                className={`${buttonClass(false)} whitespace-nowrap`}
-              >
-                {createPage ? "Home" : "Create"}
-              </Link>
+              {preview && (
+                <Link
+                  href={createPage ? "/" : "/create"}
+                  onNavigate={handleCreatePageNavigation}
+                  className={`${buttonClass(false)} whitespace-nowrap`}
+                >
+                  {createPage ? "Home" : "Create"}
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setIsHelpDialogOpen(true)}
@@ -1090,21 +1099,42 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 <>
                   <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-gray-700">
                     <span>Semitone shift</span>
-                    <input
-                      type="number"
-                      value={semitoneShift}
-                      aria-label="Semitone shift"
-                      onChange={(event) => {
-                        setSemitoneShift(event.target.value);
-                        setTransposeError("");
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" && isValidSemitoneShift && !isTransposing) {
-                          void handleTranspose();
-                        }
-                      }}
-                      className="min-h-11 w-20 rounded border border-gray-300 px-2 py-1 md:min-h-0"
-                    />
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label="Decrease semitone shift"
+                        onClick={() => adjustSemitoneShift(-1)}
+                        disabled={isTransposing || isSavingEdits}
+                        className="min-h-11 min-w-11 rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 md:hidden"
+                      >
+                        -
+                      </button>
+                      <input
+                        type="number"
+                        step="1"
+                        value={semitoneShift}
+                        aria-label="Semitone shift"
+                        onChange={(event) => {
+                          setSemitoneShift(event.target.value);
+                          setTransposeError("");
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && isValidSemitoneShift && !isTransposing) {
+                            void handleTranspose();
+                          }
+                        }}
+                        className="min-h-11 w-16 rounded border border-gray-300 px-2 py-1 text-center md:min-h-0 md:w-20"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Increase semitone shift"
+                        onClick={() => adjustSemitoneShift(1)}
+                        disabled={isTransposing || isSavingEdits}
+                        className="min-h-11 min-w-11 rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 md:hidden"
+                      >
+                        +
+                      </button>
+                    </div>
                   </label>
                   <button
                     type="button"
