@@ -440,11 +440,21 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
         height === null ? null : Math.min(maxHeight, Math.max(220, height)),
       );
     };
+    const updateSplitDirection = () => {
+      setCreateSplitDirection(
+        window.innerWidth > window.innerHeight ? "horizontal" : "vertical",
+      );
+    };
 
     updateSplitBounds();
+    updateSplitDirection();
     const observer = new ResizeObserver(updateSplitBounds);
     observer.observe(container);
-    return () => observer.disconnect();
+    window.addEventListener("resize", updateSplitDirection);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateSplitDirection);
+    };
   }, [createPage]);
 
   useEffect(() => {
@@ -1290,15 +1300,17 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                   </button>
                 </>
               )}
-              <button
-                type="button"
-                onClick={mode === "preview" ? handleScript : handlePreview}
-                aria-label={mode === "preview" ? "Switch to script" : "Switch to preview"}
-                disabled={mode === "script" && !canPreviewCreateScript}
-                className={`${buttonClass(false)} whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60 ${createPage ? "md:hidden" : ""}`}
-              >
-                {mode === "preview" ? "Script" : "Preview"}
-              </button>
+              {!createPage && (
+                <button
+                  type="button"
+                  onClick={mode === "preview" ? handleScript : handlePreview}
+                  aria-label={mode === "preview" ? "Switch to script" : "Switch to preview"}
+                  disabled={mode === "script" && !canPreviewCreateScript}
+                  className={`${buttonClass(false)} whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60`}
+                >
+                  {mode === "preview" ? "Script" : "Preview"}
+                </button>
+              )}
               {!createPage && mode === "script" && (
                 <button
                   type="button"
@@ -1420,12 +1432,12 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
           {createPage ? (
             <div
               ref={createSplitContainerRef}
-              className={`flex min-h-0 flex-1 flex-col gap-2 md:gap-0 ${
-                createPreviewVisible
-                  ? createSplitDirection === "horizontal"
-                    ? "md:grid md:grid-cols-[minmax(220px,1fr)_4px_minmax(220px,1fr)]"
-                    : "md:grid md:grid-cols-1 md:grid-rows-[minmax(220px,1fr)_4px_minmax(220px,1fr)]"
-                  : "md:flex"
+              className={`grid min-h-0 flex-1 ${
+                !createPreviewVisible
+                  ? "grid-cols-1 grid-rows-[minmax(0,1fr)]"
+                  : createSplitDirection === "horizontal"
+                    ? "grid-cols-[minmax(0,1fr)_4px_minmax(0,1fr)]"
+                    : "grid-cols-1 grid-rows-[minmax(0,1fr)_4px_minmax(0,1fr)]"
               }`}
               style={
                 !createPreviewVisible
@@ -1434,25 +1446,25 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                     ? createSplitWidth === null
                       ? undefined
                       : {
-                          gridTemplateColumns: `minmax(220px, ${createSplitWidth}px) 4px minmax(220px, 1fr)`,
+                          gridTemplateColumns: `minmax(0, ${createSplitWidth}px) 4px minmax(0, 1fr)`,
                         }
                     : createSplitHeight === null
                       ? undefined
                       : {
-                          gridTemplateRows: `minmax(220px, ${createSplitHeight}px) 4px minmax(220px, 1fr)`,
+                          gridTemplateRows: `minmax(0, ${createSplitHeight}px) 4px minmax(0, 1fr)`,
                         }
               }
             >
               <section
                 ref={createPreviewPanelRef}
-                className={`${createPreviewVisible ? (preview ? "flex" : "hidden md:flex") : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:rounded md:border md:border-gray-300`}
+                className={`${createPreviewVisible ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded border border-gray-300`}
               >
-                <div className="hidden justify-end border-b border-gray-300 px-3 py-1 md:flex">
+                <div className="flex items-center justify-end border-b border-gray-300 p-2">
                   <button
                     type="button"
                     onClick={handleSave}
                     disabled={!canDownloadSvg}
-                    className="shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-h-11 shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0 md:py-1"
                   >
                     Download SVG
                   </button>
@@ -1483,15 +1495,15 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 tabIndex={0}
                 onPointerDown={handleCreateSplitResizeStart}
                 onKeyDown={handleCreateSplitResizeKeyDown}
-                className={`hidden touch-none border-gray-300 bg-gray-100 outline-none hover:bg-blue-400 focus:bg-blue-500 ${
+                className={`touch-none border-gray-300 bg-gray-100 outline-none hover:bg-blue-400 focus:bg-blue-500 ${
                   createPreviewVisible
                     ? createSplitDirection === "horizontal"
-                      ? "md:block md:w-1 md:cursor-col-resize md:border-x"
-                      : "md:block md:h-1 md:w-full md:cursor-row-resize md:border-y"
-                    : ""
+                      ? "block h-full w-1 cursor-col-resize border-x"
+                      : "block h-1 w-full cursor-row-resize border-y"
+                    : "hidden"
                 }`}
               />
-              <section className={`${preview ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
+              <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded border border-gray-300">
                 <div className="flex items-center justify-between gap-2 border-b border-gray-300 p-2">
                   {text && (
                     <p
@@ -1508,7 +1520,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                         : summarizeRuleIssues(ruleCheckIssues)}
                     </p>
                   )}
-                  <div className="hidden shrink-0 items-center gap-2 md:flex">
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       aria-label="Preview panel visibility"
