@@ -278,12 +278,17 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState<number | null>(null);
+  const [createSplitWidth, setCreateSplitWidth] = useState<number | null>(null);
+  const [createSplitMaxWidth, setCreateSplitMaxWidth] = useState(720);
   const sidebarRef = useRef<HTMLElement | null>(null);
+  const createSplitContainerRef = useRef<HTMLDivElement | null>(null);
+  const createPreviewPanelRef = useRef<HTMLElement | null>(null);
   const helpDialogRef = useRef<HTMLDialogElement | null>(null);
   const scriptEditorRef = useRef<HTMLTextAreaElement | null>(null);
   const scriptHighlightRef = useRef<HTMLPreElement | null>(null);
   const importFileRef = useRef<HTMLInputElement | null>(null);
   const resizeCleanupRef = useRef<(() => void) | null>(null);
+  const createSplitCleanupRef = useRef<(() => void) | null>(null);
   const fileRequestRef = useRef<AbortController | null>(null);
   const selectedFileRenderGenerationRef = useRef(0);
   const canSaveEdits = useSyncExternalStore(
@@ -401,6 +406,33 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   }, [createPage]);
 
   useEffect(() => () => resizeCleanupRef.current?.(), []);
+  useEffect(() => () => createSplitCleanupRef.current?.(), []);
+
+  useEffect(() => {
+    if (!createPage) {
+      return;
+    }
+
+    const container = createSplitContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const updateSplitBounds = () => {
+      const maxWidth = Math.floor(
+        Math.max(220, container.getBoundingClientRect().width - 224),
+      );
+      setCreateSplitMaxWidth(maxWidth);
+      setCreateSplitWidth((width) =>
+        width === null ? null : Math.min(maxWidth, Math.max(220, width)),
+      );
+    };
+
+    updateSplitBounds();
+    const observer = new ResizeObserver(updateSplitBounds);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [createPage]);
 
   useEffect(() => {
     const editor = scriptEditorRef.current;
@@ -879,6 +911,68 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     return Math.min(maximumWidth, Math.max(160, width));
   }
 
+  function clampCreateSplitWidth(width: number) {
+    const containerWidth =
+      createSplitContainerRef.current?.getBoundingClientRect().width ?? 664;
+    const maximumWidth = Math.floor(Math.max(220, containerWidth - 224));
+    return Math.min(maximumWidth, Math.max(220, width));
+  }
+
+  function handleCreateSplitResizeStart(event: ReactPointerEvent<HTMLDivElement>) {
+    event.preventDefault();
+    createSplitCleanupRef.current?.();
+
+    const startX = event.clientX;
+    const containerWidth =
+      createSplitContainerRef.current?.getBoundingClientRect().width ?? 664;
+    const startWidth =
+      createPreviewPanelRef.current?.getBoundingClientRect().width ??
+      (containerWidth - 4) / 2;
+    const previousCursor = document.body.style.cursor;
+    const previousUserSelect = document.body.style.userSelect;
+
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      setCreateSplitWidth(
+        clampCreateSplitWidth(startWidth + moveEvent.clientX - startX),
+      );
+    };
+    const stopResizing = () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopResizing);
+      window.removeEventListener("pointercancel", stopResizing);
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousUserSelect;
+      createSplitCleanupRef.current = null;
+    };
+
+    createSplitCleanupRef.current = stopResizing;
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", stopResizing);
+    window.addEventListener("pointercancel", stopResizing);
+  }
+
+  function handleCreateSplitResizeKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const containerWidth =
+      createSplitContainerRef.current?.getBoundingClientRect().width ?? 664;
+    const currentWidth =
+      createPreviewPanelRef.current?.getBoundingClientRect().width ??
+      (containerWidth - 4) / 2;
+    let nextWidth: number | null = null;
+
+    if (event.key === "ArrowLeft") nextWidth = currentWidth - 16;
+    if (event.key === "ArrowRight") nextWidth = currentWidth + 16;
+    if (event.key === "Home") nextWidth = 220;
+    if (event.key === "End") nextWidth = createSplitMaxWidth;
+
+    if (nextWidth !== null) {
+      event.preventDefault();
+      setCreateSplitWidth(clampCreateSplitWidth(nextWidth));
+    }
+  }
+
   function adjustSemitoneShift(amount: number) {
     const current = semitoneShift.trim() === "" ? 0 : Number(semitoneShift);
     const next = Number.isInteger(current) ? current + amount : amount;
@@ -1286,13 +1380,33 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
             </p>
           )}
           {createPage ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-2 md:grid md:grid-cols-2 md:gap-3">
-              <section className={`${preview ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
+            <div
+              ref={createSplitContainerRef}
+              className="flex min-h-0 flex-1 flex-col gap-2 md:grid md:grid-cols-[minmax(220px,1fr)_4px_minmax(220px,1fr)] md:gap-0"
+              style={createSplitWidth === null ? undefined : {
+                gridTemplateColumns: `minmax(220px, ${createSplitWidth}px) 4px minmax(220px, 1fr)`,
+              }}
+            >
+              <section ref={createPreviewPanelRef} className={`${preview ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
                 <h2 className="hidden border-b border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 md:block">
                   Realtime preview
                 </h2>
                 {previewContent}
               </section>
+              <div
+                role="separator"
+                aria-label="Resize preview and script panels"
+                aria-orientation="vertical"
+                aria-valuemin={220}
+                aria-valuemax={createSplitMaxWidth}
+                aria-valuenow={
+                  createSplitWidth === null ? undefined : Math.round(createSplitWidth)
+                }
+                tabIndex={0}
+                onPointerDown={handleCreateSplitResizeStart}
+                onKeyDown={handleCreateSplitResizeKeyDown}
+                className="hidden w-1 cursor-col-resize touch-none border-x border-gray-300 bg-gray-100 outline-none hover:bg-blue-400 focus:bg-blue-500 md:block"
+              />
               <section className={`${preview ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
                 <h2 className="hidden border-b border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 md:block">
                   Script
