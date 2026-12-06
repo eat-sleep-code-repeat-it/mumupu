@@ -946,6 +946,78 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     semitoneShift.trim() !== "" && Number.isInteger(Number(semitoneShift));
   const canPreviewCreateScript =
     !createPage || /^Q:\s*\S/m.test(text);
+  const previewContent = (
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="min-h-0 flex-1">
+        {isRenderingSelectedFile ? (
+          <div
+            className="flex h-full w-full items-center justify-center bg-white"
+            role="status"
+            aria-live="polite"
+          >
+            <span
+              className="size-8 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600"
+              aria-hidden="true"
+            />
+            <span className="sr-only">Rendering score...</span>
+          </div>
+        ) : renderError ? (
+          <div className="p-4 text-red-700" role="alert">
+            {renderError}
+          </div>
+        ) : (
+          <div className="h-full w-full overflow-auto bg-gray-100 p-2 sm:p-4">
+            <div className="mx-auto max-w-[1000px]">
+              {svgs.map((page, index) => (
+                <div
+                  key={index}
+                  aria-label={`Score page ${index + 1}`}
+                  className="mb-4 bg-white shadow [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+                  dangerouslySetInnerHTML={{ __html: page }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+  const scriptContent = (
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div>
+        {selectedFile && (
+          <p className="text-sm text-gray-600">Editing {selectedFile}</p>
+        )}
+      </div>
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded border border-gray-700 bg-black focus-within:border-blue-500">
+        <pre
+          ref={scriptHighlightRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre p-4 pb-16 font-mono text-base leading-6 text-white"
+        >
+          {renderHighlightedScript(text, ruleCheckIssues ?? [])}
+        </pre>
+        <textarea
+          ref={scriptEditorRef}
+          value={text}
+          disabled={isTransposing || isSavingEdits}
+          onChange={(event) => {
+            setText(event.target.value);
+            setCreateSaveError("");
+            setMusicXMLExportError("");
+            setTransposeMessage("");
+            setTransposeError("");
+            setSaveEditsError("");
+            setSaveEditsMessage("");
+          }}
+          onScroll={handleScriptEditorScroll}
+          wrap="off"
+          aria-label="JPS script"
+          className="absolute inset-0 h-full w-full resize-none overflow-auto rounded bg-transparent p-4 font-mono text-base leading-6 text-transparent caret-white outline-none placeholder:text-gray-500 selection:bg-blue-500/50 focus:border-blue-500"
+        />
+      </div>
+    </div>
+  );
 
   return (
     <main className="flex h-dvh flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
@@ -1029,11 +1101,11 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
         <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2 sm:p-3 md:p-4">
           <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              {preview && (
+              {(preview || createPage) && (
                 <Link
                   href={createPage ? "/" : "/create"}
                   onNavigate={handleCreatePageNavigation}
-                  className={`${buttonClass(false)} whitespace-nowrap`}
+                  className={`${buttonClass(false)} whitespace-nowrap ${createPage && !preview ? "hidden md:inline-flex" : ""}`}
                 >
                   {createPage ? "Home" : "Create"}
                 </Link>
@@ -1091,7 +1163,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 onClick={mode === "preview" ? handleScript : handlePreview}
                 aria-label={mode === "preview" ? "Switch to script" : "Switch to preview"}
                 disabled={mode === "script" && !canPreviewCreateScript}
-                className={`${buttonClass(false)} whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60`}
+                className={`${buttonClass(false)} whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60 ${createPage ? "md:hidden" : ""}`}
               >
                 {mode === "preview" ? "Script" : "Preview"}
               </button>
@@ -1105,8 +1177,8 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                   {isExportingMusicXML ? "Exporting..." : "Export MusicXML"}
                 </button>
               )}
-              {!preview && (
-                <>
+              {(!preview || createPage) && (
+                <div className={createPage && preview ? "hidden gap-2 md:flex" : "contents"}>
                   <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-gray-700">
                     <span>Semitone shift</span>
                     <div className="flex items-center gap-1">
@@ -1171,15 +1243,15 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                       {isSavingEdits ? "Saving..." : "Save edits"}
                     </button>
                   )}
-                </>
+                </div>
               )}
             </div>
-            {preview && (
+            {(preview || createPage) && (
               <button
                 type="button"
                 onClick={handleSave}
                 disabled={!canDownloadSvg}
-                className="min-h-11 shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0 md:py-1"
+                className={`min-h-11 shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0 md:py-1 ${createPage && !preview ? "hidden md:inline-flex" : ""}`}
               >
                 Download SVG
               </button>
@@ -1197,92 +1269,41 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
           {transposeError && (
             <p className="mb-2 text-sm text-red-700" role="alert">{transposeError}</p>
           )}
-          {transposeMessage && !preview && (
-            <p className="mb-2 text-sm text-green-700" role="status">{transposeMessage}</p>
+          {transposeMessage && (!preview || createPage) && (
+            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-green-700`} role="status">{transposeMessage}</p>
           )}
-          {saveEditsError && !preview && (
-            <p className="mb-2 text-sm text-red-700" role="alert">{saveEditsError}</p>
+          {saveEditsError && (!preview || createPage) && (
+            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-red-700`} role="alert">{saveEditsError}</p>
           )}
-          {saveEditsMessage && !preview && (
-            <p className="mb-2 text-sm text-green-700" role="status">{saveEditsMessage}</p>
+          {saveEditsMessage && (!preview || createPage) && (
+            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-green-700`} role="status">{saveEditsMessage}</p>
           )}
-          {text && !preview && (
-            <p className="mb-2 text-sm text-amber-800" role="status">
+          {text && (!preview || createPage) && (
+            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-amber-800`} role="status">
               {ruleCheckIssues.length === 0
                 ? "No rule issues found."
                 : summarizeRuleIssues(ruleCheckIssues)}
             </p>
           )}
-          {preview ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <div className="min-h-0 flex-1">
-                {isRenderingSelectedFile ? (
-                  <div
-                    className="flex h-full w-full items-center justify-center bg-white"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    <span
-                      className="size-8 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600"
-                      aria-hidden="true"
-                    />
-                    <span className="sr-only">Rendering score...</span>
-                  </div>
-                ) : renderError ? (
-                  <div className="p-4 text-red-700" role="alert">
-                    {renderError}
-                  </div>
-                ) : (
-                  <div className="h-full w-full overflow-auto bg-gray-100 p-2 sm:p-4">
-                    <div className="mx-auto max-w-[1000px]">
-                      {svgs.map((page, index) => (
-                        <div
-                          key={index}
-                          aria-label={`Score page ${index + 1}`}
-                          className="mb-4 bg-white shadow [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
-                          dangerouslySetInnerHTML={{ __html: page }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+          {createPage ? (
+            <div className="flex min-h-0 flex-1 flex-col gap-2 md:grid md:grid-cols-2 md:gap-3">
+              <section className={`${preview ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
+                <h2 className="hidden border-b border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 md:block">
+                  Realtime preview
+                </h2>
+                {previewContent}
+              </section>
+              <section className={`${preview ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
+                <h2 className="hidden border-b border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 md:block">
+                  Script
+                </h2>
+                {scriptContent}
+              </section>
             </div>
+          ) : preview ? (
+            previewContent
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-2">
-              <div>
-                {selectedFile && (
-                  <p className="text-sm text-gray-600">Editing {selectedFile}</p>
-                )}
-              </div>
-              <div className="relative min-h-0 flex-1 overflow-hidden rounded border border-gray-700 bg-black focus-within:border-blue-500">
-                <pre
-                  ref={scriptHighlightRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre p-4 pb-16 font-mono text-base leading-6 text-white"
-                >
-                  {renderHighlightedScript(text, ruleCheckIssues ?? [])}
-                </pre>
-                <textarea
-                  ref={scriptEditorRef}
-                  value={text}
-                  disabled={isTransposing || isSavingEdits}
-                  onChange={(event) => {
-                    setText(event.target.value);
-                    setCreateSaveError("");
-                    setMusicXMLExportError("");
-                    setTransposeMessage("");
-                    setTransposeError("");
-                    setSaveEditsError("");
-                    setSaveEditsMessage("");
-                  }}
-                  onScroll={handleScriptEditorScroll}
-                  wrap="off"
-                  aria-label="JPS script"
-                  className="absolute inset-0 h-full w-full resize-none overflow-auto rounded bg-transparent p-4 font-mono text-base leading-6 text-transparent caret-white outline-none placeholder:text-gray-500 selection:bg-blue-500/50 focus:border-blue-500"
-                />
-              </div>
-            </div>
+            scriptContent
           )}
         </div>
         <dialog
