@@ -279,7 +279,13 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState<number | null>(null);
   const [createSplitWidth, setCreateSplitWidth] = useState<number | null>(null);
+  const [createSplitHeight, setCreateSplitHeight] = useState<number | null>(null);
   const [createSplitMaxWidth, setCreateSplitMaxWidth] = useState(720);
+  const [createSplitMaxHeight, setCreateSplitMaxHeight] = useState(720);
+  const [createSplitDirection, setCreateSplitDirection] = useState<
+    "horizontal" | "vertical"
+  >("horizontal");
+  const [createPreviewVisible, setCreatePreviewVisible] = useState(true);
   const sidebarRef = useRef<HTMLElement | null>(null);
   const createSplitContainerRef = useRef<HTMLDivElement | null>(null);
   const createPreviewPanelRef = useRef<HTMLElement | null>(null);
@@ -422,9 +428,16 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
       const maxWidth = Math.floor(
         Math.max(220, container.getBoundingClientRect().width - 224),
       );
+      const maxHeight = Math.floor(
+        Math.max(220, container.getBoundingClientRect().height - 224),
+      );
       setCreateSplitMaxWidth(maxWidth);
+      setCreateSplitMaxHeight(maxHeight);
       setCreateSplitWidth((width) =>
         width === null ? null : Math.min(maxWidth, Math.max(220, width)),
+      );
+      setCreateSplitHeight((height) =>
+        height === null ? null : Math.min(maxHeight, Math.max(220, height)),
       );
     };
 
@@ -482,6 +495,10 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   async function handlePreview() {
     if (createPage && !/^Q:\s*\S/m.test(text)) {
       return;
+    }
+
+    if (createPage) {
+      setCreatePreviewVisible(true);
     }
 
     if (renderedText === text && svgs.length > 0) {
@@ -922,22 +939,32 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     event.preventDefault();
     createSplitCleanupRef.current?.();
 
-    const startX = event.clientX;
-    const containerWidth =
-      createSplitContainerRef.current?.getBoundingClientRect().width ?? 664;
-    const startWidth =
-      createPreviewPanelRef.current?.getBoundingClientRect().width ??
-      (containerWidth - 4) / 2;
+    const isHorizontal = createSplitDirection === "horizontal";
+    const startPosition = isHorizontal ? event.clientX : event.clientY;
+    const container = createSplitContainerRef.current?.getBoundingClientRect();
+    const panel = createPreviewPanelRef.current?.getBoundingClientRect();
+    const startSize = isHorizontal
+      ? panel?.width ?? ((container?.width ?? 664) - 4) / 2
+      : panel?.height ?? ((container?.height ?? 600) - 4) / 2;
     const previousCursor = document.body.style.cursor;
     const previousUserSelect = document.body.style.userSelect;
 
-    document.body.style.cursor = "col-resize";
+    document.body.style.cursor = isHorizontal ? "col-resize" : "row-resize";
     document.body.style.userSelect = "none";
 
     const handlePointerMove = (moveEvent: PointerEvent) => {
-      setCreateSplitWidth(
-        clampCreateSplitWidth(startWidth + moveEvent.clientX - startX),
-      );
+      const nextSize = startSize
+        + (isHorizontal
+          ? moveEvent.clientX - startPosition
+          : moveEvent.clientY - startPosition);
+      if (isHorizontal) {
+        setCreateSplitWidth(clampCreateSplitWidth(nextSize));
+      } else {
+        const containerHeight =
+          createSplitContainerRef.current?.getBoundingClientRect().height ?? 600;
+        const maximumHeight = Math.floor(Math.max(220, containerHeight - 224));
+        setCreateSplitHeight(Math.min(maximumHeight, Math.max(220, nextSize)));
+      }
     };
     const stopResizing = () => {
       window.removeEventListener("pointermove", handlePointerMove);
@@ -955,21 +982,32 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   }
 
   function handleCreateSplitResizeKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
-    const containerWidth =
-      createSplitContainerRef.current?.getBoundingClientRect().width ?? 664;
-    const currentWidth =
-      createPreviewPanelRef.current?.getBoundingClientRect().width ??
-      (containerWidth - 4) / 2;
-    let nextWidth: number | null = null;
+    const isHorizontal = createSplitDirection === "horizontal";
+    const container = createSplitContainerRef.current?.getBoundingClientRect();
+    const panel = createPreviewPanelRef.current?.getBoundingClientRect();
+    const currentSize = isHorizontal
+      ? panel?.width ?? ((container?.width ?? 664) - 4) / 2
+      : panel?.height ?? ((container?.height ?? 600) - 4) / 2;
+    let nextSize: number | null = null;
 
-    if (event.key === "ArrowLeft") nextWidth = currentWidth - 16;
-    if (event.key === "ArrowRight") nextWidth = currentWidth + 16;
-    if (event.key === "Home") nextWidth = 220;
-    if (event.key === "End") nextWidth = createSplitMaxWidth;
+    if (isHorizontal && event.key === "ArrowLeft") nextSize = currentSize - 16;
+    if (isHorizontal && event.key === "ArrowRight") nextSize = currentSize + 16;
+    if (!isHorizontal && event.key === "ArrowUp") nextSize = currentSize - 16;
+    if (!isHorizontal && event.key === "ArrowDown") nextSize = currentSize + 16;
+    if (event.key === "Home") nextSize = 220;
+    if (event.key === "End") {
+      nextSize = isHorizontal ? createSplitMaxWidth : createSplitMaxHeight;
+    }
 
-    if (nextWidth !== null) {
+    if (nextSize !== null) {
       event.preventDefault();
-      setCreateSplitWidth(clampCreateSplitWidth(nextWidth));
+      if (isHorizontal) {
+        setCreateSplitWidth(clampCreateSplitWidth(nextSize));
+      } else {
+        setCreateSplitHeight(
+          Math.min(createSplitMaxHeight, Math.max(220, nextSize)),
+        );
+      }
     }
   }
 
@@ -1345,7 +1383,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 type="button"
                 onClick={handleSave}
                 disabled={!canDownloadSvg}
-                className={`min-h-11 shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0 md:py-1 ${createPage && !preview ? "hidden md:inline-flex" : ""}`}
+                className={`min-h-11 shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0 md:py-1 ${createPage ? (preview ? "md:hidden" : "hidden") : ""}`}
               >
                 Download SVG
               </button>
@@ -1372,8 +1410,8 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
           {saveEditsMessage && (!preview || createPage) && (
             <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-green-700`} role="status">{saveEditsMessage}</p>
           )}
-          {text && (!preview || createPage) && (
-            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-amber-800`} role="status">
+          {!createPage && text && !preview && (
+            <p className="mb-2 text-sm text-amber-800" role="status">
               {ruleCheckIssues.length === 0
                 ? "No rule issues found."
                 : summarizeRuleIssues(ruleCheckIssues)}
@@ -1382,35 +1420,119 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
           {createPage ? (
             <div
               ref={createSplitContainerRef}
-              className="flex min-h-0 flex-1 flex-col gap-2 md:grid md:grid-cols-[minmax(220px,1fr)_4px_minmax(220px,1fr)] md:gap-0"
-              style={createSplitWidth === null ? undefined : {
-                gridTemplateColumns: `minmax(220px, ${createSplitWidth}px) 4px minmax(220px, 1fr)`,
-              }}
+              className={`flex min-h-0 flex-1 flex-col gap-2 md:gap-0 ${
+                createPreviewVisible
+                  ? createSplitDirection === "horizontal"
+                    ? "md:grid md:grid-cols-[minmax(220px,1fr)_4px_minmax(220px,1fr)]"
+                    : "md:grid md:grid-cols-1 md:grid-rows-[minmax(220px,1fr)_4px_minmax(220px,1fr)]"
+                  : "md:flex"
+              }`}
+              style={
+                !createPreviewVisible
+                  ? undefined
+                  : createSplitDirection === "horizontal"
+                    ? createSplitWidth === null
+                      ? undefined
+                      : {
+                          gridTemplateColumns: `minmax(220px, ${createSplitWidth}px) 4px minmax(220px, 1fr)`,
+                        }
+                    : createSplitHeight === null
+                      ? undefined
+                      : {
+                          gridTemplateRows: `minmax(220px, ${createSplitHeight}px) 4px minmax(220px, 1fr)`,
+                        }
+              }
             >
-              <section ref={createPreviewPanelRef} className={`${preview ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
-                <h2 className="hidden border-b border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 md:block">
-                  Realtime preview
-                </h2>
+              <section
+                ref={createPreviewPanelRef}
+                className={`${createPreviewVisible ? (preview ? "flex" : "hidden md:flex") : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:rounded md:border md:border-gray-300`}
+              >
+                <div className="hidden justify-end border-b border-gray-300 px-3 py-1 md:flex">
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={!canDownloadSvg}
+                    className="shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Download SVG
+                  </button>
+                </div>
                 {previewContent}
               </section>
               <div
                 role="separator"
                 aria-label="Resize preview and script panels"
-                aria-orientation="vertical"
+                aria-orientation={
+                  createSplitDirection === "horizontal" ? "vertical" : "horizontal"
+                }
                 aria-valuemin={220}
-                aria-valuemax={createSplitMaxWidth}
+                aria-valuemax={
+                  createSplitDirection === "horizontal"
+                    ? createSplitMaxWidth
+                    : createSplitMaxHeight
+                }
                 aria-valuenow={
-                  createSplitWidth === null ? undefined : Math.round(createSplitWidth)
+                  createSplitDirection === "horizontal"
+                    ? createSplitWidth === null
+                      ? undefined
+                      : Math.round(createSplitWidth)
+                    : createSplitHeight === null
+                      ? undefined
+                      : Math.round(createSplitHeight)
                 }
                 tabIndex={0}
                 onPointerDown={handleCreateSplitResizeStart}
                 onKeyDown={handleCreateSplitResizeKeyDown}
-                className="hidden w-1 cursor-col-resize touch-none border-x border-gray-300 bg-gray-100 outline-none hover:bg-blue-400 focus:bg-blue-500 md:block"
+                className={`hidden touch-none border-gray-300 bg-gray-100 outline-none hover:bg-blue-400 focus:bg-blue-500 ${
+                  createPreviewVisible
+                    ? createSplitDirection === "horizontal"
+                      ? "md:block md:w-1 md:cursor-col-resize md:border-x"
+                      : "md:block md:h-1 md:w-full md:cursor-row-resize md:border-y"
+                    : ""
+                }`}
               />
               <section className={`${preview ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex md:rounded md:border md:border-gray-300`}>
-                <h2 className="hidden border-b border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 md:block">
-                  Script
-                </h2>
+                <div className="flex items-center justify-between gap-2 border-b border-gray-300 p-2">
+                  {text && (
+                    <p
+                      className="min-w-0 flex-1 truncate text-sm text-amber-800"
+                      role="status"
+                      title={
+                        ruleCheckIssues.length === 0
+                          ? "No rule issues found."
+                          : summarizeRuleIssues(ruleCheckIssues)
+                      }
+                    >
+                      {ruleCheckIssues.length === 0
+                        ? "No rule issues found."
+                        : summarizeRuleIssues(ruleCheckIssues)}
+                    </p>
+                  )}
+                  <div className="hidden shrink-0 items-center gap-2 md:flex">
+                    <button
+                      type="button"
+                      aria-label="Preview panel visibility"
+                      aria-pressed={createPreviewVisible}
+                      onClick={() => setCreatePreviewVisible((visible) => !visible)}
+                      className={buttonClass(createPreviewVisible)}
+                    >
+                      {createPreviewVisible ? "Hide preview" : "Show preview"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCreateSplitDirection((direction) =>
+                          direction === "horizontal" ? "vertical" : "horizontal",
+                        )
+                      }
+                      className={buttonClass(false)}
+                    >
+                      {createSplitDirection === "horizontal"
+                        ? "Vertical split"
+                        : "Horizontal split"}
+                    </button>
+                  </div>
+                </div>
                 {scriptContent}
               </section>
             </div>
