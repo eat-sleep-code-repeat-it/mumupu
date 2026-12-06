@@ -1095,6 +1095,16 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
               >
                 {mode === "preview" ? "Script" : "Preview"}
               </button>
+              {!createPage && mode === "script" && (
+                <button
+                  type="button"
+                  onClick={() => void handleExportMusicXML()}
+                  disabled={text.trim().length === 0 || isExportingMusicXML}
+                  className={`${buttonClass(false)} hidden whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60`}
+                >
+                  {isExportingMusicXML ? "Exporting..." : "Export MusicXML"}
+                </button>
+              )}
               {!preview && (
                 <>
                   <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-gray-700">
@@ -1123,7 +1133,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                             void handleTranspose();
                           }
                         }}
-                        className="min-h-11 w-16 rounded border border-gray-300 px-2 py-1 text-center md:min-h-0 md:w-20"
+                        className="min-h-11 w-12 rounded border border-gray-300 px-1 py-1 text-center md:min-h-0 md:w-14"
                       />
                       <button
                         type="button"
@@ -1159,16 +1169,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                       disabled={!selectedFile || !hasUnsavedEdits || isRenderingSelectedFile || isSavingEdits}
                       className="min-h-11 shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0 md:py-1">
                       {isSavingEdits ? "Saving..." : "Save edits"}
-                    </button>
-                  )}
-                  {!createPage && (
-                    <button
-                      type="button"
-                      onClick={() => void handleExportMusicXML()}
-                      disabled={text.trim().length === 0 || isExportingMusicXML}
-                      className={`${buttonClass(false)} whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60`}
-                    >
-                      {isExportingMusicXML ? "Exporting..." : "Export MusicXML"}
                     </button>
                   )}
                 </>
