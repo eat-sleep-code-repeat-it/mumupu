@@ -1331,7 +1331,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                         aria-label="Decrease semitone shift"
                         onClick={() => adjustSemitoneShift(-1)}
                         disabled={isTransposing || isSavingEdits}
-                        className="touch-stepper-controls min-h-11 min-w-11 items-center justify-center rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="touch-stepper-controls min-h-11 min-w-11 items-center justify-center rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 md:h-8 md:w-8 md:min-h-0 md:min-w-0 md:px-1 md:py-0 md:text-base"
                       >
                         -
                       </button>
@@ -1356,7 +1356,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                         aria-label="Increase semitone shift"
                         onClick={() => adjustSemitoneShift(1)}
                         disabled={isTransposing || isSavingEdits}
-                        className="touch-stepper-controls min-h-11 min-w-11 items-center justify-center rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="touch-stepper-controls min-h-11 min-w-11 items-center justify-center rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 md:h-8 md:w-8 md:min-h-0 md:min-w-0 md:px-1 md:py-0 md:text-base"
                       >
                         +
                       </button>
