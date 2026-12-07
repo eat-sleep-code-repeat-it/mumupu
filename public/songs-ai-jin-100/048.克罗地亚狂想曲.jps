@@ -1,0 +1,9 @@
+#=======================以下为描述头定义====== http://zhipu.lezhi99.com/Zhipu-index.html
+V: 1.0
+B: 048-克罗地亚狂想曲
+D: C
+P: 4/4
+J: 84
+Z: C调唱名
+#=============== python zhipu-transpose.py -a -4 -i songs/047-keketuodemuyangren.jps ==========
+Q:  |
