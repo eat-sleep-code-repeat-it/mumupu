@@ -28,6 +28,22 @@ body {
   overscroll-behavior: none;
 }
 
+.touch-stepper-controls {
+  display: flex;
+}
+
+@media (min-width: 48rem) {
+  .touch-stepper-controls {
+    display: none;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .touch-stepper-controls {
+    display: flex;
+  }
+}
+
 button,
 input,
 textarea {

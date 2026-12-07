@@ -1322,7 +1322,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 </button>
               )}
               {(!preview || createPage) && (
-                <div className={createPage && preview ? "hidden gap-2 md:flex" : "contents"}>
+                <div className={createPage && preview ? "flex flex-wrap gap-2" : "contents"}>
                   <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-gray-700">
                     <span>Semitone shift</span>
                     <div className="flex items-center gap-1">
@@ -1331,7 +1331,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                         aria-label="Decrease semitone shift"
                         onClick={() => adjustSemitoneShift(-1)}
                         disabled={isTransposing || isSavingEdits}
-                        className="min-h-11 min-w-11 rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 md:hidden"
+                        className="touch-stepper-controls min-h-11 min-w-11 items-center justify-center rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         -
                       </button>
@@ -1356,7 +1356,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                         aria-label="Increase semitone shift"
                         onClick={() => adjustSemitoneShift(1)}
                         disabled={isTransposing || isSavingEdits}
-                        className="min-h-11 min-w-11 rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60 md:hidden"
+                        className="touch-stepper-controls min-h-11 min-w-11 items-center justify-center rounded border border-gray-300 bg-white px-2 text-lg text-gray-900 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         +
                       </button>

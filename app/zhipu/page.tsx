@@ -648,9 +648,9 @@ export default function Zhipu() {
                               void handleTranspose();
                             }
                           }}
-                          className="min-h-11 w-12 rounded border border-gray-300 px-1 py-1 pr-5 text-center md:min-h-0 md:w-14"
+                          className="min-h-11 w-12 rounded border border-gray-300 px-1 py-1 text-center md:min-h-0 md:w-14"
                         />
-                        <div className="absolute inset-y-0 right-0 flex w-4 flex-col border-l border-gray-300 md:hidden">
+                        <div className="touch-stepper-controls ml-1 h-11 w-4 shrink-0 flex-col border-l border-gray-300">
                           <button
                             type="button"
                             aria-label="Increase semitone shift"
