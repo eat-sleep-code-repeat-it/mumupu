@@ -430,6 +430,13 @@ export default function Zhipu() {
     }
   }
 
+  function adjustSemitoneShift(amount: number) {
+    const current = adjustment.trim() === "" ? 0 : Number(adjustment);
+    const next = Number.isInteger(current) ? current + amount : amount;
+    setAdjustment(String(next));
+    setTransposeError("");
+  }
+
   function handleScript() {
     setMode("script");
   }
@@ -624,22 +631,50 @@ export default function Zhipu() {
                   <div className="flex items-center gap-2">
                     <label className="flex items-center gap-2 text-sm text-gray-700">
                       <span>Semitone shift</span>
-                      <input
-                        type="number"
-                        value={adjustment}
-                        onChange={(e) => {
-                          setAdjustment(e.target.value);
-                          if (transposeError) {
-                            setTransposeError("");
-                          }
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && !isTransposeDisabled) {
-                            void handleTranspose();
-                          }
-                        }}
-                        className="w-20 rounded border border-gray-300 px-2 py-1"
-                      />
+                      <div className="relative flex items-center">
+                        <input
+                          type="number"
+                          step="1"
+                          value={adjustment}
+                          aria-label="Semitone shift"
+                          onChange={(e) => {
+                            setAdjustment(e.target.value);
+                            if (transposeError) {
+                              setTransposeError("");
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !isTransposeDisabled) {
+                              void handleTranspose();
+                            }
+                          }}
+                          className="min-h-11 w-12 rounded border border-gray-300 px-1 py-1 text-center md:min-h-0 md:w-14"
+                        />
+                        <div className="touch-stepper-controls ml-1 h-11 w-4 shrink-0 flex-col border-l border-gray-300">
+                          <button
+                            type="button"
+                            aria-label="Increase semitone shift"
+                            onClick={() => adjustSemitoneShift(1)}
+                            disabled={isAnyLoading}
+                            className="flex flex-1 items-center justify-center text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            <svg viewBox="0 0 12 12" className="size-2.5" aria-hidden="true">
+                              <path d="m3 7 3-3 3 3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Decrease semitone shift"
+                            onClick={() => adjustSemitoneShift(-1)}
+                            disabled={isAnyLoading}
+                            className="flex flex-1 items-center justify-center border-t border-gray-300 text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            <svg viewBox="0 0 12 12" className="size-2.5" aria-hidden="true">
+                              <path d="m3 5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
                     </label>
                     <button
                       onClick={() => {
