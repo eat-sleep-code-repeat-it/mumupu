@@ -23,17 +23,31 @@ The channel has approximately 900+ videos. Do not assume that the current video 
 
 ## 3. Technical Requirements
 
-First inspect the existing workspace and propose an implementation plan. Do not overwrite existing project files without checking them.
+### Technology preference: TypeScript implementation
 
-Preferred technologies:
+Implement this project entirely in TypeScript/Node.js rather than Python.
 
-- Python 3.11+
-- `yt-dlp` for YouTube metadata extraction
-- YouTube Data API v3 where appropriate and available
-- SQLite for the persistent database
-- JSON and CSV export
-- Markdown generation
-- Optional: a lightweight command-line interface
+Use:
+- Node.js
+- TypeScript
+- `youtube-dl-exec` as the primary yt-dlp wrapper
+- SQLite (`better-sqlite3` or another suitable TypeScript-compatible library)
+- Zod for metadata validation
+- A suitable CSV and Markdown generation library
+
+Requirements:
+1. Use yt-dlp through the TypeScript wrapper to enumerate and extract YouTube video metadata.
+2. Use structured TypeScript interfaces for all video records.
+3. Preserve raw extraction results in addition to normalized database records.
+4. Implement retry, incremental updates, duplicate detection, and resumable extraction.
+5. Use asynchronous processing with controlled concurrency.
+6. Never download video or audio unless explicitly requested.
+7. Make sure all dependencies and the yt-dlp executable can be installed and maintained on Windows.
+8. Include automated tests using Vitest.
+9. Do not introduce Python as an application runtime dependency.
+10. Document that yt-dlp itself remains an external executable, even though the application is implemented in TypeScript.
+
+Before choosing the package, check its current maintenance status, compatibility, and TypeScript declarations.
 
 Avoid downloading video or audio content by default. Extract metadata and public descriptions only. Respect YouTube terms, rate limits, and access restrictions. Do not bypass authentication, CAPTCHAs, or anti-bot protections.
 
