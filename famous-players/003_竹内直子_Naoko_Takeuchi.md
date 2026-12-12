@@ -283,4 +283,16 @@ ongei.jp
 - 视频时长及链接。
 - 是否有对应 CD 或乐谱。
 
-这样可以把她的比赛、音乐会、唱片和网络演奏资料整合成一份长期收藏的音乐档案。
+H. Primary sources
+
+https://www.ongei.jp/artist/artist_p/index_at_24.html
+
+https://www.ongei.jp/cd/index.html
+
+https://info.gendaiguitar.com/player/takeuchinaoko.html
+
+https://www.youtube.com/watch?v=z_Qz_2sz0PE
+
+https://www.youtube.com/watch?v=H20eap6GhAU
+
+https://www.townnews.co.jp/0603/2025/08/18/798246.html

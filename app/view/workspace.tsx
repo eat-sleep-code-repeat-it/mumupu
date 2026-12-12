@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   type ChangeEvent as ReactChangeEvent,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -53,7 +54,11 @@ Q: `;
 const HELP_SECTIONS = [
   { id: "help", label: "Help" },
   { id: "hejiaye", label: "Hejiaye" },
-  { id: "naoko-takeuchi", label: "竹内直子 Naoko Takeuchi" },
+  { id: "yasuo-watani", label: "和谷泰扶 Yasuo Watani" },
+  { id: "nobuo-tokunaga", label: "徳永延生 Nobuo Tokunaga" },
+  { id: "naoko-takeuchi-videos", label: "竹内直子 Naoko Takeuchi" },
+  { id: "risa-minami", label: "南里沙 Risa Minami" },
+  { id: "rei-yamashita", label: "山下伶 Rei Yamashita" },
 ] as const;
 
 type HelpSectionId = (typeof HELP_SECTIONS)[number]["id"];
@@ -282,6 +287,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [activeHelpSection, setActiveHelpSection] = useState<HelpSectionId>("help");
+  const [helpMenuWidth, setHelpMenuWidth] = useState(192);
   const [sidebarWidth, setSidebarWidth] = useState<number | null>(null);
   const [createSplitWidth, setCreateSplitWidth] = useState<number | null>(null);
   const [createSplitHeight, setCreateSplitHeight] = useState<number | null>(null);
@@ -292,6 +298,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   >("horizontal");
   const [createPreviewVisible, setCreatePreviewVisible] = useState(true);
   const sidebarRef = useRef<HTMLElement | null>(null);
+  const helpMenuRef = useRef<HTMLElement | null>(null);
   const createSplitContainerRef = useRef<HTMLDivElement | null>(null);
   const createPreviewPanelRef = useRef<HTMLElement | null>(null);
   const helpDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -299,6 +306,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   const scriptHighlightRef = useRef<HTMLPreElement | null>(null);
   const importFileRef = useRef<HTMLInputElement | null>(null);
   const resizeCleanupRef = useRef<(() => void) | null>(null);
+  const helpMenuResizeCleanupRef = useRef<(() => void) | null>(null);
   const createSplitCleanupRef = useRef<(() => void) | null>(null);
   const fileRequestRef = useRef<AbortController | null>(null);
   const selectedFileRenderGenerationRef = useRef(0);
@@ -417,6 +425,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   }, [createPage]);
 
   useEffect(() => () => resizeCleanupRef.current?.(), []);
+  useEffect(() => () => helpMenuResizeCleanupRef.current?.(), []);
   useEffect(() => () => createSplitCleanupRef.current?.(), []);
 
   useEffect(() => {
@@ -895,6 +904,59 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   function clampSidebarWidth(width: number) {
     const maximumWidth = Math.max(160, Math.min(480, window.innerWidth - 320));
     return Math.min(maximumWidth, Math.max(160, width));
+  }
+
+  function clampHelpMenuWidth(width: number) {
+    return Math.min(400, Math.max(160, width));
+  }
+
+  function handleHelpMenuResizeStart(event: ReactPointerEvent<HTMLDivElement>) {
+    event.preventDefault();
+    helpMenuResizeCleanupRef.current?.();
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    const startX = event.clientX;
+    const startWidth = helpMenuRef.current?.getBoundingClientRect().width ?? helpMenuWidth;
+    const previousCursor = document.body.style.cursor;
+    const previousUserSelect = document.body.style.userSelect;
+
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      setHelpMenuWidth(
+        clampHelpMenuWidth(startWidth + moveEvent.clientX - startX),
+      );
+    };
+    const stopResizing = () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", stopResizing);
+      window.removeEventListener("pointercancel", stopResizing);
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousUserSelect;
+      helpMenuResizeCleanupRef.current = null;
+    };
+
+    helpMenuResizeCleanupRef.current = stopResizing;
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", stopResizing);
+    window.addEventListener("pointercancel", stopResizing);
+  }
+
+  function handleHelpMenuResizeKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const currentWidth =
+      helpMenuRef.current?.getBoundingClientRect().width ?? helpMenuWidth;
+    let nextWidth: number | null = null;
+
+    if (event.key === "ArrowLeft") nextWidth = currentWidth - 16;
+    if (event.key === "ArrowRight") nextWidth = currentWidth + 16;
+    if (event.key === "Home") nextWidth = 160;
+    if (event.key === "End") nextWidth = 400;
+
+    if (nextWidth !== null) {
+      event.preventDefault();
+      setHelpMenuWidth(clampHelpMenuWidth(nextWidth));
+    }
   }
 
   function clampCreateSplitWidth(width: number) {
@@ -1499,8 +1561,10 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
             </div>
             <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
               <nav
+                ref={helpMenuRef}
                 aria-label="Help sections"
-                className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 p-2 sm:w-48 sm:flex-col sm:overflow-y-auto sm:border-b-0 sm:border-r"
+                className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 p-2 sm:w-[var(--help-menu-width)] sm:flex-col sm:overflow-y-auto sm:border-b-0 sm:border-r"
+                style={{ "--help-menu-width": `${helpMenuWidth}px` } as CSSProperties}
               >
                 {HELP_SECTIONS.map((section) => (
                   <button
@@ -1518,6 +1582,18 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                   </button>
                 ))}
               </nav>
+              <div
+                role="separator"
+                aria-label="Resize help menu"
+                aria-orientation="vertical"
+                aria-valuemin={160}
+                aria-valuemax={400}
+                aria-valuenow={helpMenuWidth}
+                tabIndex={0}
+                onPointerDown={handleHelpMenuResizeStart}
+                onKeyDown={handleHelpMenuResizeKeyDown}
+                className="hidden w-1 shrink-0 cursor-col-resize touch-none border-x border-gray-200 bg-gray-100 outline-none hover:bg-blue-400 focus:bg-blue-500 sm:block"
+              />
               <section className="min-h-0 min-w-0 flex-1" aria-label={activeHelpSection}>
                 {activeHelpSection === "help" ? (
                   <iframe
@@ -1535,8 +1611,11 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                   </div>
                 ) : (
                   <iframe
-                    src="/famous-players/naoko-takeuchi-videos"
-                    title="竹内直子 Naoko Takeuchi"
+                    src={`/famous-players/${activeHelpSection}`}
+                    title={
+                      HELP_SECTIONS.find((section) => section.id === activeHelpSection)?.label
+                      ?? activeHelpSection
+                    }
                     className="h-full w-full border-0"
                   />
                 )}

@@ -1,9 +1,26 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+const PLAYER_MARKDOWN_FILES = {
+  "yasuo-watani": "001_和谷泰扶_ Yasuo_Watani.md",
+  "nobuo-tokunaga": "002_徳永延生_Nobuo_Tokunaga.md",
+  "naoko-takeuchi-videos": "003_竹内直子_Naoko_Takeuchi.md",
+  "risa-minami": "004_南里沙_Risa_Minami.md",
+  "rei-yamashita": "005_山下伶_Rei_Yamashita.md",
+} as const;
+
+type PlayerSlug = keyof typeof PLAYER_MARKDOWN_FILES;
+
+function isPlayerSlug(slug: string): slug is PlayerSlug {
+  return Object.prototype.hasOwnProperty.call(PLAYER_MARKDOWN_FILES, slug);
+}
+
 function renderInlineMarkdown(text: string): ReactNode {
-  const tokens = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g);
+  const tokens = text.split(
+    /(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\)|https?:\/\/[^\s]+)/g,
+  );
 
   return tokens.map((token, index) => {
     if (token.startsWith("**") && token.endsWith("**")) {
@@ -21,6 +38,22 @@ function renderInlineMarkdown(text: string): ReactNode {
           className="text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
         >
           {renderInlineMarkdown(link[1])}
+        </a>
+      );
+    }
+
+    const rawUrl = token.match(/^https?:\/\/[^\s]+$/);
+    if (rawUrl) {
+      const url = rawUrl[0].replace(/[.,;:]+$/, "");
+      return (
+        <a
+          key={index}
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-900"
+        >
+          {url}
         </a>
       );
     }
@@ -59,26 +92,56 @@ function renderMarkdown(markdown: string): ReactNode[] {
       continue;
     }
 
-    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
     if (heading) {
       const level = heading[1].length;
-      const className =
-        level === 1
-          ? "mb-4 mt-8 text-3xl font-semibold text-gray-900"
-          : level === 2
-            ? "mb-3 mt-8 text-2xl font-semibold text-gray-900"
-            : "mb-2 mt-6 text-xl font-semibold text-gray-900";
+      const classNames = [
+        "mb-4 mt-8 text-3xl font-semibold text-gray-900",
+        "mb-3 mt-8 text-2xl font-semibold text-gray-900",
+        "mb-2 mt-6 text-xl font-semibold text-gray-900",
+        "mb-2 mt-5 text-lg font-semibold text-gray-900",
+        "mb-2 mt-4 text-base font-semibold text-gray-900",
+        "mb-2 mt-4 text-sm font-semibold text-gray-900",
+      ];
+      const className = classNames[level - 1];
       const content = renderInlineMarkdown(heading[2]);
-      blocks.push(
-        level === 1 ? (
-          <h1 key={index} className={className}>{content}</h1>
-        ) : level === 2 ? (
-          <h2 key={index} className={className}>{content}</h2>
-        ) : (
-          <h3 key={index} className={className}>{content}</h3>
-        ),
-      );
+      const headings = [
+        <h1 key={index} className={className}>{content}</h1>,
+        <h2 key={index} className={className}>{content}</h2>,
+        <h3 key={index} className={className}>{content}</h3>,
+        <h4 key={index} className={className}>{content}</h4>,
+        <h5 key={index} className={className}>{content}</h5>,
+        <h6 key={index} className={className}>{content}</h6>,
+      ];
+      blocks.push(headings[level - 1]);
       index += 1;
+      continue;
+    }
+
+    if (/^(---+|___+|\*\*\*+)$/.test(line)) {
+      blocks.push(<hr key={index} className="my-6 border-gray-200" />);
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith(">")) {
+      const quoteLines = [];
+      while (index < lines.length && lines[index].trim().startsWith(">")) {
+        quoteLines.push(lines[index].trim().replace(/^>\s?/, ""));
+        index += 1;
+      }
+      blocks.push(
+        <blockquote
+          key={index}
+          className="my-4 border-l-4 border-gray-300 pl-4 text-gray-600"
+        >
+          {quoteLines.map((quoteLine, quoteIndex) => (
+            <p key={quoteIndex} className="my-1 leading-7">
+              {renderInlineMarkdown(quoteLine)}
+            </p>
+          ))}
+        </blockquote>,
+      );
       continue;
     }
 
@@ -155,7 +218,9 @@ function renderMarkdown(markdown: string): ReactNode[] {
     while (index < lines.length && lines[index].trim()) {
       const next = lines[index].trim();
       if (
-        /^(#{1,3})\s+/.test(next)
+        /^(#{1,6})\s+/.test(next)
+        || /^(---+|___+|\*\*\*+)$/.test(next)
+        || next.startsWith(">")
         || getListItem(next)
         || (
           next.startsWith("|")
@@ -178,15 +243,24 @@ function renderMarkdown(markdown: string): ReactNode[] {
   return blocks;
 }
 
-export default async function NaokoTakeuchiVideosPage() {
+export default async function FamousPlayerPage({
+  params,
+}: {
+  params: Promise<{ player: string }>;
+}) {
+  const { player } = await params;
+  if (!isPlayerSlug(player)) {
+    notFound();
+  }
+
   const markdown = await readFile(
-    path.join(process.cwd(), "famous-players", "Naoko_Takeuchi_Videos.md"),
+    path.join(process.cwd(), "famous-players", PLAYER_MARKDOWN_FILES[player]),
     "utf8",
   );
 
   return (
-    <main className="h-full overflow-y-auto bg-white px-4 py-6 sm:px-8 sm:py-10">
-      <article className="mx-auto max-w-5xl">
+    <main className="h-full overflow-y-auto bg-white px-4 py-4 sm:px-6 sm:py-6">
+      <article className="w-full">
         {renderMarkdown(markdown)}
       </article>
     </main>
