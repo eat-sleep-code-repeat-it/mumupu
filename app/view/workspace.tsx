@@ -270,11 +270,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   const [isTransposing, setIsTransposing] = useState(false);
   const [isRenderingSelectedFile, setIsRenderingSelectedFile] = useState(false);
   const [renderRevision, setRenderRevision] = useState(0);
-  const [preview, setPreview] = useState(!createPage);
-  const [mode, setMode] = useState<"script" | "preview">(
-    createPage ? "script" : "preview",
-  );
-  const [isSidebarVisible, setIsSidebarVisible] = useState(false);
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState<number | null>(null);
@@ -415,10 +411,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   useEffect(() => () => createSplitCleanupRef.current?.(), []);
 
   useEffect(() => {
-    if (!createPage) {
-      return;
-    }
-
     const container = createSplitContainerRef.current;
     if (!container) {
       return;
@@ -455,7 +447,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
       observer.disconnect();
       window.removeEventListener("resize", updateSplitDirection);
     };
-  }, [createPage]);
+  }, []);
 
   useEffect(() => {
     const editor = scriptEditorRef.current;
@@ -501,38 +493,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
       controller.abort();
     };
   }, [text, renderRevision]);
-
-  async function handlePreview() {
-    if (createPage && !/^Q:\s*\S/m.test(text)) {
-      return;
-    }
-
-    if (createPage) {
-      setCreatePreviewVisible(true);
-    }
-
-    if (renderedText === text && svgs.length > 0) {
-      setRenderError("");
-      setPreview(true);
-      setMode("preview");
-      return;
-    }
-
-    try {
-      const { pages } = await renderScore(text);
-      setSvgs(pages);
-      setRenderedText(text);
-      setRenderError("");
-      setPreview(true);
-      setMode("preview");
-    } catch (error) {
-      console.error("Score preview failed:", error);
-      setRenderedText(null);
-      setRenderError(getPreviewErrorMessage(error));
-      setPreview(true);
-      setMode("preview");
-    }
-  }
 
   async function handleSave() {
     const title = text.match(/^B:\s*(.+)$/m)?.[1]?.trim() || "score";
@@ -742,9 +702,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     setSaveEditsError("");
     setSaveEditsMessage("");
     setIsRenderingSelectedFile(true);
-    setPreview(true);
-    setMode("preview");
-
     try {
       const response = await fetch(publicFileUrl(file.path), {
         signal: controller.signal,
@@ -769,11 +726,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
         setIsRenderingSelectedFile(false);
       }
     }
-  }
-
-  function handleScript() {
-    setPreview(false);
-    setMode("script");
   }
 
   async function handleImportFileChange(
@@ -839,8 +791,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
       setLastSavedText(null);
       setText(content);
       setSemitoneShift("0");
-      setPreview(false);
-      setMode("script");
       setRenderRevision((current) => current + 1);
     } catch (error) {
       if (renderGeneration !== selectedFileRenderGenerationRef.current) {
@@ -1086,8 +1036,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     text.trim().length > 0 && renderedText === text && !isRenderingSelectedFile;
   const isValidSemitoneShift =
     semitoneShift.trim() !== "" && Number.isInteger(Number(semitoneShift));
-  const canPreviewCreateScript =
-    !createPage || /^Q:\s*\S/m.test(text);
   const previewContent = (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="min-h-0 flex-1">
@@ -1243,15 +1191,13 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
         <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2 sm:p-3 md:p-4">
           <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              {(preview || createPage) && (
-                <Link
-                  href={createPage ? "/" : "/create"}
-                  onNavigate={handleCreatePageNavigation}
-                  className={`${buttonClass(false)} whitespace-nowrap ${createPage && !preview ? "hidden md:inline-flex" : ""}`}
-                >
-                  {createPage ? "Home" : "Create"}
-                </Link>
-              )}
+              <Link
+                href={createPage ? "/" : "/create"}
+                onNavigate={handleCreatePageNavigation}
+                className={`${buttonClass(false)} whitespace-nowrap`}
+              >
+                {createPage ? "Home" : "Create"}
+              </Link>
               <button
                 type="button"
                 onClick={() => setIsHelpDialogOpen(true)}
@@ -1303,17 +1249,6 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
               {!createPage && (
                 <button
                   type="button"
-                  onClick={mode === "preview" ? handleScript : handlePreview}
-                  aria-label={mode === "preview" ? "Switch to script" : "Switch to preview"}
-                  disabled={mode === "script" && !canPreviewCreateScript}
-                  className={`${buttonClass(false)} whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60`}
-                >
-                  {mode === "preview" ? "Script" : "Preview"}
-                </button>
-              )}
-              {!createPage && mode === "script" && (
-                <button
-                  type="button"
                   onClick={() => void handleExportMusicXML()}
                   disabled={text.trim().length === 0 || isExportingMusicXML}
                   className={`${buttonClass(false)} hidden whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60`}
@@ -1321,8 +1256,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                   {isExportingMusicXML ? "Exporting..." : "Export MusicXML"}
                 </button>
               )}
-              {(!preview || createPage) && (
-                <div className={createPage && preview ? "flex flex-wrap gap-2" : "contents"}>
+              <div className={createPage ? "flex flex-wrap gap-2" : "contents"}>
                   <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-gray-700">
                     <span>Semitone shift</span>
                     <div className="flex items-center gap-1">
@@ -1387,19 +1321,8 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                       {isSavingEdits ? "Saving..." : "Save edits"}
                     </button>
                   )}
-                </div>
-              )}
+              </div>
             </div>
-            {(preview || createPage) && (
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={!canDownloadSvg}
-                className={`min-h-11 shrink-0 whitespace-nowrap rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-0 md:py-1 ${createPage ? (preview ? "md:hidden" : "hidden") : ""}`}
-              >
-                Download SVG
-              </button>
-            )}
           </div>
           {createPage && fileError && (
             <p className="mb-2 text-sm text-red-700" role="alert">{fileError}</p>
@@ -1413,24 +1336,16 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
           {transposeError && (
             <p className="mb-2 text-sm text-red-700" role="alert">{transposeError}</p>
           )}
-          {transposeMessage && (!preview || createPage) && (
-            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-green-700`} role="status">{transposeMessage}</p>
+          {transposeMessage && (
+            <p className="mb-2 text-sm text-green-700" role="status">{transposeMessage}</p>
           )}
-          {saveEditsError && (!preview || createPage) && (
-            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-red-700`} role="alert">{saveEditsError}</p>
+          {saveEditsError && (
+            <p className="mb-2 text-sm text-red-700" role="alert">{saveEditsError}</p>
           )}
-          {saveEditsMessage && (!preview || createPage) && (
-            <p className={`${createPage && preview ? "hidden md:block " : ""}mb-2 text-sm text-green-700`} role="status">{saveEditsMessage}</p>
+          {saveEditsMessage && (
+            <p className="mb-2 text-sm text-green-700" role="status">{saveEditsMessage}</p>
           )}
-          {!createPage && text && !preview && (
-            <p className="mb-2 text-sm text-amber-800" role="status">
-              {ruleCheckIssues.length === 0
-                ? "No rule issues found."
-                : summarizeRuleIssues(ruleCheckIssues)}
-            </p>
-          )}
-          {createPage ? (
-            <div
+          <div
               ref={createSplitContainerRef}
               className={`grid min-h-0 flex-1 ${
                 !createPreviewVisible
@@ -1548,12 +1463,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 {scriptContent}
               </section>
             </div>
-          ) : preview ? (
-            previewContent
-          ) : (
-            scriptContent
-          )}
-        </div>
+          </div>
         <dialog
           ref={helpDialogRef}
           aria-label="Help"
