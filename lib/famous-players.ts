@@ -10,7 +10,7 @@ type FamousPlayerFile = FamousPlayerMenuItem & {
   fileName: string;
 };
 
-const famousPlayersDirectory = path.join(process.cwd(), "famous-players");
+const famousPlayersDirectory = path.join(process.cwd(), "players");
 const numberedMarkdownFile = /^(\d+)_.*\.md$/i;
 
 async function getFamousPlayerFiles(): Promise<FamousPlayerFile[]> {

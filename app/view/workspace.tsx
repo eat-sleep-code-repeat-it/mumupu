@@ -1619,7 +1619,7 @@ export default function ScriptWorkspace({
                   </div>
                 ) : (
                   <iframe
-                    src={`/famous-players/${encodeURIComponent(activeHelpSection)}`}
+                    src={`/players/${encodeURIComponent(activeHelpSection)}`}
                     title={
                       helpSections.find((section) => section.id === activeHelpSection)?.label
                       ?? activeHelpSection
