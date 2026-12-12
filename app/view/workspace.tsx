@@ -50,6 +50,14 @@ P: 4/4
 #============================以下开始简谱主体==========================
 Q: `;
 
+const HELP_SECTIONS = [
+  { id: "help", label: "Help" },
+  { id: "hejiaye", label: "Hejiaye" },
+  { id: "naoko-takeuchi", label: "竹内直子 Naoko Takeuchi" },
+] as const;
+
+type HelpSectionId = (typeof HELP_SECTIONS)[number]["id"];
+
 function filterFolders(folders: JpsFolder[], filter: string): JpsFolder[] {
   if (!filter) {
     return folders;
@@ -273,6 +281,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isHelpDialogOpen, setIsHelpDialogOpen] = useState(false);
+  const [activeHelpSection, setActiveHelpSection] = useState<HelpSectionId>("help");
   const [sidebarWidth, setSidebarWidth] = useState<number | null>(null);
   const [createSplitWidth, setCreateSplitWidth] = useState<number | null>(null);
   const [createSplitHeight, setCreateSplitHeight] = useState<number | null>(null);
@@ -1200,7 +1209,10 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
               </Link>
               <button
                 type="button"
-                onClick={() => setIsHelpDialogOpen(true)}
+                onClick={() => {
+                  setActiveHelpSection("help");
+                  setIsHelpDialogOpen(true);
+                }}
                 className={`${buttonClass(false)} whitespace-nowrap`}
               >
                 Help
@@ -1485,7 +1497,51 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 Close
               </button>
             </div>
-            <iframe src="/help" title="Help page" className="min-h-0 flex-1 border-0" />
+            <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+              <nav
+                aria-label="Help sections"
+                className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 p-2 sm:w-48 sm:flex-col sm:overflow-y-auto sm:border-b-0 sm:border-r"
+              >
+                {HELP_SECTIONS.map((section) => (
+                  <button
+                    key={section.id}
+                    type="button"
+                    aria-current={activeHelpSection === section.id ? "page" : undefined}
+                    onClick={() => setActiveHelpSection(section.id)}
+                    className={`min-h-11 shrink-0 rounded px-3 py-2 text-left text-sm ${
+                      activeHelpSection === section.id
+                        ? "bg-blue-100 font-medium text-blue-900"
+                        : "text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    {section.label}
+                  </button>
+                ))}
+              </nav>
+              <section className="min-h-0 min-w-0 flex-1" aria-label={activeHelpSection}>
+                {activeHelpSection === "help" ? (
+                  <iframe
+                    src="/help"
+                    title="Help page"
+                    className="h-full w-full border-0"
+                  />
+                ) : activeHelpSection === "hejiaye" ? (
+                  <div className="h-full overflow-auto bg-gray-50 p-4 sm:p-8">
+                    <article className="mx-auto max-w-2xl rounded-lg border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+                      <h1 className="text-2xl font-semibold text-gray-900">Hejiaye</h1>
+                      <p className="mt-2 text-gray-700">Harmonica player Hejiayi</p>
+                      <p className="mt-6 text-sm text-gray-500">More details coming soon.</p>
+                    </article>
+                  </div>
+                ) : (
+                  <iframe
+                    src="/famous-players/naoko-takeuchi-videos"
+                    title="竹内直子 Naoko Takeuchi"
+                    className="h-full w-full border-0"
+                  />
+                )}
+              </section>
+            </div>
           </div>
         </dialog>
       </div>
