@@ -1,21 +1,6 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-
-const PLAYER_MARKDOWN_FILES = {
-  "yasuo-watani": "001_和谷泰扶_ Yasuo_Watani.md",
-  "nobuo-tokunaga": "002_徳永延生_Nobuo_Tokunaga.md",
-  "naoko-takeuchi-videos": "003_竹内直子_Naoko_Takeuchi.md",
-  "risa-minami": "004_南里沙_Risa_Minami.md",
-  "rei-yamashita": "005_山下伶_Rei_Yamashita.md",
-} as const;
-
-type PlayerSlug = keyof typeof PLAYER_MARKDOWN_FILES;
-
-function isPlayerSlug(slug: string): slug is PlayerSlug {
-  return Object.prototype.hasOwnProperty.call(PLAYER_MARKDOWN_FILES, slug);
-}
+import { readFamousPlayerMarkdown } from "@/lib/famous-players";
 
 function renderInlineMarkdown(text: string): ReactNode {
   const tokens = text.split(
@@ -249,19 +234,15 @@ export default async function FamousPlayerPage({
   params: Promise<{ player: string }>;
 }) {
   const { player } = await params;
-  if (!isPlayerSlug(player)) {
+  const profile = await readFamousPlayerMarkdown(player);
+  if (!profile) {
     notFound();
   }
-
-  const markdown = await readFile(
-    path.join(process.cwd(), "famous-players", PLAYER_MARKDOWN_FILES[player]),
-    "utf8",
-  );
 
   return (
     <main className="h-full overflow-y-auto bg-white px-4 py-4 sm:px-6 sm:py-6">
       <article className="w-full">
-        {renderMarkdown(markdown)}
+        {renderMarkdown(profile.markdown)}
       </article>
     </main>
   );

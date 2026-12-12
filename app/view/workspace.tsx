@@ -14,6 +14,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { checkScriptRules, type ScriptRuleIssue } from "@/lib/accidental-rules";
+import type { FamousPlayerMenuItem } from "@/lib/famous-players";
 
 type JpsFile = {
   name: string;
@@ -53,15 +54,9 @@ Q: `;
 
 const HELP_SECTIONS = [
   { id: "help", label: "Help" },
-  { id: "hejiaye", label: "Hejiaye" },
-  { id: "yasuo-watani", label: "和谷泰扶 Yasuo Watani" },
-  { id: "nobuo-tokunaga", label: "徳永延生 Nobuo Tokunaga" },
-  { id: "naoko-takeuchi-videos", label: "竹内直子 Naoko Takeuchi" },
-  { id: "risa-minami", label: "南里沙 Risa Minami" },
-  { id: "rei-yamashita", label: "山下伶 Rei Yamashita" },
 ] as const;
 
-type HelpSectionId = (typeof HELP_SECTIONS)[number]["id"];
+type HelpSectionId = string;
 
 function filterFolders(folders: JpsFolder[], filter: string): JpsFolder[] {
   if (!filter) {
@@ -256,7 +251,13 @@ function FolderTree({
   });
 }
 
-export default function ScriptWorkspace({ createPage = false }: { createPage?: boolean }) {
+export default function ScriptWorkspace({
+  createPage = false,
+  famousPlayers,
+}: {
+  createPage?: boolean;
+  famousPlayers: FamousPlayerMenuItem[];
+}) {
   const [text, setText] = useState(createPage ? DEFAULT_CREATE_SCRIPT : "");
   const [svgs, setSvgs] = useState<string[]>([]);
   const [renderedText, setRenderedText] = useState<string | null>(null);
@@ -316,6 +317,13 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
     () => false,
   );
   const ruleCheckIssues = useMemo(() => checkScriptRules(text), [text]);
+  const helpSections = [
+    ...HELP_SECTIONS,
+    ...famousPlayers.map((player) => ({
+      id: player.id,
+      label: player.label,
+    })),
+  ];
   const hasUnsavedEdits = selectedFile !== null && lastSavedText !== null && text !== lastSavedText;
   const hasUnexportedCreateScript = createPage && text !== lastExportedText;
 
@@ -1566,7 +1574,7 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                 className="flex shrink-0 gap-1 overflow-x-auto border-b border-gray-200 p-2 sm:w-[var(--help-menu-width)] sm:flex-col sm:overflow-y-auto sm:border-b-0 sm:border-r"
                 style={{ "--help-menu-width": `${helpMenuWidth}px` } as CSSProperties}
               >
-                {HELP_SECTIONS.map((section) => (
+                {helpSections.map((section) => (
                   <button
                     key={section.id}
                     type="button"
@@ -1611,9 +1619,9 @@ export default function ScriptWorkspace({ createPage = false }: { createPage?: b
                   </div>
                 ) : (
                   <iframe
-                    src={`/famous-players/${activeHelpSection}`}
+                    src={`/famous-players/${encodeURIComponent(activeHelpSection)}`}
                     title={
-                      HELP_SECTIONS.find((section) => section.id === activeHelpSection)?.label
+                      helpSections.find((section) => section.id === activeHelpSection)?.label
                       ?? activeHelpSection
                     }
                     className="h-full w-full border-0"
