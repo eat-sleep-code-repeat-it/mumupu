@@ -202,6 +202,20 @@ if (
   failures.push("parenthesized auxiliary time signatures were not rendered in header order");
 }
 
+const aFlatKeyOutput = translate([
+  "V: 1.0",
+  "B: A-flat Key",
+  "D: A$",
+  "P: 4/4",
+  "Q: |1 2 3|",
+].join("\n"));
+if (
+  !aFlatKeyOutput.includes('xlink:href="#diaohao_zimu_a"')
+  || !aFlatKeyOutput.includes('<g id="diaohao_zimu_a"')
+) {
+  failures.push("A-flat key signature letter A was missing from the rendered SVG");
+}
+
 const lyricAnnotationInput = [
   "V: 1.0",
   "B: Lyric Annotation",

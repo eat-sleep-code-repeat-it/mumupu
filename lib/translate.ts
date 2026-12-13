@@ -1,6 +1,8 @@
 import { DEFAULT_RICH_GLYPH_DEFS } from "./defaultRichGlyphDefs.js";
 
 const EXTRA_GLYPH_DEFS: Record<string, string> = {
+  diaohao_zimu_a:
+    '<g id="diaohao_zimu_a" transform="translate(-50,-50)"><path fill="black" d="m56.99999,57.83243l-2.22026,0l-1.58298,-4.28918l-6.47575,0l-1.50076,4.28918l-2.22026,0l5.92072,-15.66486l2.15858,0l5.92072,15.66486l-0.00002,0l0.00001,0zm-4.41998,-6.05045l-2.36417,-6.52703q-0.10279,-0.31081 -0.22614,-1.09821l-0.06168,0q-0.1028,0.72523 -0.2467,1.09821l-2.32305,6.52703l5.22173,0l0.00002,0z"></path></g>',
   shuzi_b_9:
     '<g id="shuzi_b_9" transform="translate(-50,-50)"><path d="m45.5,43.5l9,13m0,-13l-9,13" fill="none" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></g>',
   dunyinfu:
