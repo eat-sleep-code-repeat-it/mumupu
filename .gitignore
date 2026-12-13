@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+risa-minami-database/node_modules/
+risa-minami-database/dist/
+risa-minami-database/database/*.db
