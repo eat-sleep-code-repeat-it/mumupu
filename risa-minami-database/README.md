@@ -15,14 +15,14 @@
 2. Extract public metadata with Zod validation, retries, controlled concurrency, and resumable pending-record queues.
 3. Apply rule-based classifications and mark uncertain results for manual review.
 4. Extract only verifiable song and Shorts relationship evidence.
-5. Export JSON, CSV, and category Markdown files.
+5. Export the site JSON and category Markdown files.
 6. Test with a small sample before full-channel collection.
 7. Generate exact completeness and limitation reports for the README.
 
 ## Project layout
 
 - `database/risa_minami.db` - persistent SQLite database
-- `exports/` - CSV and JSON exports
+- `exports/` - JSON data used by the site
 - `markdown/` - generated Markdown database
 - `src/` - TypeScript implementation
 - `tests/` - Vitest tests

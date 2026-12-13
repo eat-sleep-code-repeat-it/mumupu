@@ -1,6 +1,6 @@
 # Risa Minami YouTube Database Overview
 
-- Collection updated: 2026-12-13T01:40:25.000Z
+- Collection updated: 2026-12-13T01:45:20.125Z
 - Collection channel: Risa Minami (南里沙)
 - Channel ID: `UCRRYibxa_JZC60aGOMj_JNw`
 - Channel URL: https://www.youtube.com/@minamirisa

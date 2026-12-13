@@ -8,20 +8,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const exportsDir = resolve(root, "exports");
 export const markdownDir = resolve(root, "markdown");
 
-function escapeCsv(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  const text = typeof value === "string" ? value : String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
-function writeCsv(filename: string, rows: Record<string, unknown>[], columns: string[]): void {
-  const lines = [
-    columns.join(","),
-    ...rows.map((row) => columns.map((column) => escapeCsv(row[column])).join(",")),
-  ];
-  writeFileSync(resolve(exportsDir, filename), lines.join("\n"), "utf8");
-}
-
 function shortDate(value: unknown): string {
   if (typeof value !== "string" || !value) return "Unknown";
   try {
@@ -72,7 +58,6 @@ export function generateOutputs(db: DatabaseSync): CompletenessReport {
 
   const videos = db.prepare("SELECT * FROM videos ORDER BY COALESCE(published_at, collection_date) DESC").all() as Record<string, unknown>[];
   const songs = db.prepare("SELECT * FROM songs ORDER BY song_id").all() as Record<string, unknown>[];
-  const musicians = db.prepare("SELECT * FROM musicians ORDER BY musician_id").all() as Record<string, unknown>[];
   const classifications = db.prepare("SELECT * FROM classifications ORDER BY video_id, category").all() as Record<string, unknown>[];
 
   let relationshipCount = 0;
@@ -98,25 +83,10 @@ export function generateOutputs(db: DatabaseSync): CompletenessReport {
   }
   const relationships = db.prepare("SELECT * FROM video_relationships ORDER BY short_video_id").all() as Record<string, unknown>[];
 
-  writeCsv("all_videos.csv", videos, [
-    "video_id", "title", "video_url", "short_url", "published_at", "broadcast_at",
-    "duration_seconds", "duration_formatted", "description", "thumbnail_url",
-    "view_count", "like_count", "channel_name", "video_type", "is_live",
-    "collection_date", "metadata_status", "source_sections", "unavailable",
-  ]);
   const jsonVideos = videos.map((row) =>
     Object.fromEntries(Object.entries(row).filter(([key]) => key !== "raw_metadata")),
   );
   writeFileSync(resolve(exportsDir, "all_videos.json"), JSON.stringify(jsonVideos, null, 2), "utf8");
-  writeCsv("songs.csv", songs, [
-    "song_id", "title_japanese", "composer",
-    "original_artist", "attribution_status", "source_url",
-  ]);
-  writeCsv("musicians.csv", musicians, ["musician_id", "name"]);
-  writeCsv("relationships.csv", relationships, [
-    "short_video_id", "full_video_id", "relationship_type", "evidence", "confidence",
-  ]);
-  writeFileSync(resolve(exportsDir, "classifications.json"), JSON.stringify(classifications, null, 2), "utf8");
 
   const categoryFiles: Record<string, string> = {
     chromatic_solo: "01_chromatic_harmonica_solo.md",
