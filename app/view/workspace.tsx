@@ -364,7 +364,7 @@ export default function ScriptWorkspace({
   }
 
   async function renderScore(script: string, signal?: AbortSignal): Promise<{ pages: string[]; exportSvg: string }> {
-    const response = await fetch("/api/jianpu", {
+    const response = await fetch("/api/translate", {
       method: "POST",
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
@@ -380,14 +380,11 @@ export default function ScriptWorkspace({
       );
     }
 
-    const data = await response.json() as { pages?: unknown; exportSvg?: unknown };
-    if (!Array.isArray(data.pages) || data.pages.length === 0 || !data.pages.every((page) => typeof page === "string")) {
-      throw new Error("Renderer returned an invalid page list");
+    const data = await response.json() as { svg?: unknown };
+    if (typeof data.svg !== "string") {
+      throw new Error("Renderer returned an invalid SVG");
     }
-    if (typeof data.exportSvg !== "string") {
-      throw new Error("Renderer returned an invalid SVG export");
-    }
-    return { pages: data.pages, exportSvg: data.exportSvg };
+    return { pages: [data.svg], exportSvg: data.svg };
   }
 
   function getPreviewErrorMessage(error: unknown): string {
