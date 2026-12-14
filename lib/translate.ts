@@ -4982,3 +4982,19 @@ export function translate(input: string): string {
 
   return `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\" viewBox=\"0 0 ${width} ${height}\" preserveAspectRatio=\"xMidYMid meet\">\n  <rect width=\"100%\" height=\"100%\" fill=\"#ffffff\" />\n  ${svgChildren.join("\n  ")}\n</svg>`;
 }
+
+export function translateToSvgPages(input: string): string[] {
+  const normalized = input.replace(/\r\n?/g, "\n");
+  const pageSections = normalized.split(/^[ \t]*\[fenye\][ \t]*$/m);
+  if (pageSections.length === 1 || !parseJps(normalized).lines.some((line) => line.type === "Q")) {
+    return [translate(input)];
+  }
+
+  const firstScoreLine = normalized.search(/^[ \t]*Q:/m);
+  const header = firstScoreLine < 0 ? "" : normalized.slice(0, firstScoreLine);
+  const pages = pageSections
+    .map((section, index) => `${index === 0 ? section : `${header}${section}`}\n[fenye]`)
+    .filter((section) => /^[ \t]*Q:/m.test(section));
+
+  return pages.map((page) => translate(page));
+}

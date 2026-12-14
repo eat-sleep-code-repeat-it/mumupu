@@ -380,11 +380,16 @@ export default function ScriptWorkspace({
       );
     }
 
-    const data = await response.json() as { svg?: unknown };
-    if (typeof data.svg !== "string") {
-      throw new Error("Renderer returned an invalid SVG");
+    const data = await response.json() as { svg?: unknown; pages?: unknown; exportSvg?: unknown };
+    if (
+      typeof data.svg !== "string"
+      || !Array.isArray(data.pages)
+      || !data.pages.every((page): page is string => typeof page === "string")
+      || typeof data.exportSvg !== "string"
+    ) {
+      throw new Error("Renderer returned invalid SVG pages");
     }
-    return { pages: [data.svg], exportSvg: data.svg };
+    return { pages: data.pages, exportSvg: data.exportSvg };
   }
 
   function getPreviewErrorMessage(error: unknown): string {
