@@ -3375,12 +3375,24 @@ export function renderJpsToSvg(input: string): string {
     const usesSparseMixedGroupWidths = rowHasGroupedNotes && groupCount <= 3 && plainDenseNotes.length > 0;
     const hasLyricLine = lyricLines.length > 0;
     const hasCustomBeatControls = plainDenseNotes.some((event) => event.beatJoinAfter || event.beatSplitAfter);
-    const rowIsCompactPlainDense = !rowHasGroupedNotes
+    const compactPlainDenseCandidate = !rowHasGroupedNotes
       && !hasLyricLine
       && rowEvents.every((event) => event.type === "bar" || event.type === "note")
       && plainDenseNotes.length > 0
       && (plainDenseNotes.every((event) => event.time === 0.5) || hasCustomBeatControls)
       && !rowEvents.some((event) => Boolean(event.slurStartCount));
+    const compactBeatCount = compactPlainDenseCandidate
+      ? hasCustomBeatControls ? 7 : plainDenseNotes.length / 2
+      : 0;
+    const compactNoteStep = compactPlainDenseCandidate
+      ? (compactRight - left) / (compactBeatCount + Math.max(0, compactBeatCount - 1) * 1.5 + 2.8)
+      : 0;
+    // The compact layout uses a fixed closing-bar x, so its final note must fit before that boundary.
+    const estimatedCompactLastNoteX = left
+      + compactNoteStep * (2.5 * compactBeatCount - 0.1)
+      + internalVisibleBarCount * barAdvance;
+    const rowIsCompactPlainDense = compactPlainDenseCandidate
+      && (hasCustomBeatControls || estimatedCompactLastNoteX <= compactRight);
     const deferPitchDecorations = useNaturalWidths || usesSpecialBarNotation || usesSparseMixedGroupWidths || (!rowHasGroupedNotes && !rowIsCompactPlainDense);
     const rowNeedsNaturalWidths = useNaturalWidths
       || lyricLines.length > 1
@@ -3522,14 +3534,6 @@ export function renderJpsToSvg(input: string): string {
       : null;
     const groupedNoteStep = groupedNoteStepText ? Number(groupedNoteStepText) : 0;
     const groupedNoteStepScaled = groupedNoteStepText ? decimalStringToScaled(groupedNoteStepText) : null;
-    const compactBeatCount = rowIsCompactPlainDense
-      ? hasCustomBeatControls
-        ? 7
-        : plainDenseNotes.length / 2
-      : 0;
-    const compactNoteStep = rowIsCompactPlainDense
-      ? (compactRight - left) / (compactBeatCount + Math.max(0, compactBeatCount - 1) * 1.5 + 2.8)
-      : 0;
     let x = rowHasGroupedNotes && !usesSpecialBarNotation && !usesSparseMixedGroupWidths && hasOnlyLeadingMarkersBeforeFirstVisibleBar
       ? left + groupedNoteStep * 1.4
       : rowIsCompactPlainDense

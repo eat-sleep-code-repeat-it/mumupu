@@ -272,6 +272,19 @@ if (
   failures.push("Fine and D.C. bar annotations were not attached to and rendered with their bars");
 }
 
+const lessonTwentyInput = await readFile(path.join(
+  workspaceRoot,
+  "public",
+  "何家义从零起步学口琴",
+  "20-第二十课移舌跳奏.jps",
+), "utf8");
+const lessonTwentyOutput = translate(lessonTwentyInput);
+const lessonTwentyEndingBars = [...lessonTwentyOutput.matchAll(/<use\b(?=[^>]*href="#jieshufu")[^>]*>/g)];
+const lessonTwentyFinalBarX = lessonTwentyEndingBars.at(-1)?.[0].match(/\bx="([^"]+)"/)?.[1];
+if (lessonTwentyFinalBarX !== "923") {
+  failures.push(`20-第二十课移舌跳奏.jps: final closing bar should align with Zhipu at x=923, got ${lessonTwentyFinalBarX ?? "<missing>"}`);
+}
+
 if (sourceName === "songs") {
   const customBeatInput = await readPublicFixture("abc-examples.jps", ["songs", "abc-spec"]);
   const customBeatEvents = parseJpsEvents(customBeatInput).filter((event) => event.type === "note");
