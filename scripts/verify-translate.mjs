@@ -285,6 +285,49 @@ if (lessonTwentyFinalBarX !== "923") {
   failures.push(`20-第二十课移舌跳奏.jps: final closing bar should align with Zhipu at x=923, got ${lessonTwentyFinalBarX ?? "<missing>"}`);
 }
 
+const lessonFourteenInput = await readFile(path.join(
+  workspaceRoot,
+  "public",
+  "何家义从零起步学口琴",
+  "14-第十四课连音与断音.jps",
+), "utf8");
+const lessonFourteenEvents = parseJpsEvents(lessonFourteenInput);
+const lessonFourteenOutput = translate(lessonFourteenInput);
+const lessonFourteenOracleCoordinates = [
+  ["0_2_2", "132.60995850622"],
+  ["0_5_2", "130.824"],
+  ["0_7_2", "134.75757575758"],
+  ["0_8_2", "134.75757575758"],
+  ["0_8_14", "744.75757575758"],
+  ["0_8_15", "796.51515151515"],
+  ["0_10_2", "131.60162601626"],
+];
+const lessonFourteenCoordinateMismatches = lessonFourteenOracleCoordinates.filter(([notepos, expectedX]) => {
+  const use = lessonFourteenOutput.match(new RegExp(`<use\\b(?=[^>]*notepos="${notepos}")[^>]*>`))?.[0];
+  return use?.match(/\bx="([^"]+)"/)?.[1] !== expectedX;
+});
+const extendedOrnamentInput = [
+  "V: 1.0",
+  "B: Extended Sustained Ornament",
+  "D: C",
+  "P: 4/4",
+  "Q: | 7,&cy+ - - |",
+].join("\n");
+const extendedOrnamentEvents = parseJpsEvents(extendedOrnamentInput);
+const extendedOrnamentOutput = translate(extendedOrnamentInput);
+if (
+  lessonFourteenEvents.filter((event) => event.sustainedOrnament === "cy+").length !== 2
+  || (lessonFourteenOutput.match(/xlink:href="#changyinfu2"/g) ?? []).length !== 2
+  || extendedOrnamentEvents.filter((event) => event.sustainedOrnament === "cy+").length !== 1
+  || (extendedOrnamentOutput.match(/xlink:href="#changyinfu2"/g) ?? []).length !== 1
+  || !extendedOrnamentOutput.includes('<g id="changyinfu1"')
+) {
+  failures.push("14-第十四课连音与断音.jps: extended sustained ornaments were not parsed and rendered");
+}
+if (lessonFourteenCoordinateMismatches.length > 0) {
+  failures.push(`14-第十四课连音与断音.jps: oracle note coordinates differ at ${lessonFourteenCoordinateMismatches.map(([notepos]) => notepos).join(", ")}`);
+}
+
 if (sourceName === "songs") {
   const customBeatInput = await readPublicFixture("abc-examples.jps", ["songs", "abc-spec"]);
   const customBeatEvents = parseJpsEvents(customBeatInput).filter((event) => event.type === "note");

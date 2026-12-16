@@ -23,6 +23,8 @@ const EXTRA_GLYPH_DEFS: Record<string, string> = {
     '<g id="xiaojiexian_ds" transform="translate(-50,-50)"><path fill="black" d="m43.50971,78.12899l-3.30971,0l0,-0.19761c0.66434,0 0.93964,-0.38902 1.10119,-1.14897l1.66993,-6.03302c0,-0.09561 0.0478,-0.2932 0.0478,-0.36502c0,-0.38905 -0.26328,-0.54446 -1.00559,-0.64033l0,-0.19758l3.2141,0c2.8427,0 4.26136,1.16713 4.26136,3.50729c0,1.05337 -0.28143,1.96903 -0.83791,2.74124c-0.55672,0.77196 -1.29289,1.35246 -2.21464,1.74737c-0.91561,0.38902 -1.89105,0.58663 -2.92654,0.58663l0,0l0,0zm0.90973,-7.94196l-1.86726,6.8886c0,0.06592 -0.01815,0.13162 -0.04805,0.19756c0.05393,0.30523 0.35325,0.4609 0.90974,0.4609c1.49636,0 2.63358,-0.4371 3.41143,-1.30491c0.78422,-0.87372 1.17327,-2.06464 1.17327,-3.57299c0,-1.94498 -0.90974,-2.91453 -2.72332,-2.91453c-0.40694,-0.00002 -0.69424,0.08357 -0.8558,0.24537l0,0l0,0zm13.11306,-0.64056l-0.51456,2.54975l-0.2454,0c0,-1.40664 -0.5327,-2.10677 -1.59221,-2.10677c-0.40696,0 -0.73617,0.11963 -0.99335,0.35913c-0.2574,0.23927 -0.38315,0.5506 -0.38315,0.93964c0,0.36502 0.10173,0.68224 0.31133,0.96342c0.20936,0.2753 0.53859,0.64057 0.99948,1.08942c0.46087,0.44886 0.80797,0.86166 1.04726,1.23872c0.24539,0.37112 0.36525,0.80209 0.36525,1.29289c0.02993,1.50223 -1.3108,2.56765 -2.62157,2.54951c-0.23339,0 -0.5805,-0.08384 -1.05339,-0.24539c-0.47264,-0.16159 -0.78988,-0.24544 -0.95756,-0.24544c-0.23925,0 -0.43685,0.22163 -0.49078,0.44298l-0.24537,0l0.44297,-2.81892l0.29319,0c0,0.11377 -0.01786,0.23953 -0.0478,0.36505c0.02381,0.55675 0.20935,1.03549 0.55648,1.44832c0.35325,0.40716 0.80212,0.61065 1.35271,0.61065c0.47288,0 0.86781,-0.16768 1.18505,-0.50892c0.3231,-0.341 0.48465,-0.74206 0.48465,-1.20293c0,-0.37706 -0.1135,-0.718 -0.33511,-1.02348c-0.22137,-0.30518 -0.5626,-0.68812 -1.03524,-1.15485c-0.47291,-0.467 -0.82003,-0.86806 -1.05341,-1.20905c-0.23339,-0.34125 -0.34713,-0.73617 -0.34713,-1.17302c0,-0.62855 0.22137,-1.14311 0.67025,-1.5503c0.44886,-0.40694 0.99355,-0.6104 1.63387,-0.6104c0.43097,0 0.79599,0.05981 1.1012,0.17356c0.3052,0.11375 0.52681,0.17356 0.66436,0.17356c0.16768,0 0.34124,-0.11375 0.5148,-0.34712l0.29317,0l0,0zm-8.89975,7.87041c0,-0.1797 0.06595,-0.33512 0.20347,-0.47292c0.13778,-0.13774 0.31133,-0.20933 0.50892,-0.20933c0.17356,0 0.3231,0.07159 0.45474,0.20933c0.13778,0.13779 0.2035,0.29935 0.2035,0.47292c0,0.41283 -0.29908,0.71212 -0.65824,0.71212c-0.40694,0 -0.71239,-0.28733 -0.71239,-0.71212l0,0l0,0zm8.45677,0.10168c0,-0.40104 0.32923,-0.68837 0.73617,-0.68837c0.37728,0 0.66434,0.28143 0.66434,0.68837c0,0.37705 -0.29907,0.65826 -0.66434,0.65826c-0.2035,0 -0.37706,-0.06575 -0.52069,-0.19149c-0.14365,-0.12578 -0.21548,-0.28117 -0.21548,-0.46677l0,0z"/></g>',
   changyinfu1:
     '<g id="changyinfu1" transform="translate(-50,-50)"><path fill="black" d="m46.4349,31.3038l0.43835,-1.54672c-0.51803,-0.41849 -1.0888,-0.62407 -1.71286,-0.62407c-0.4049,0 -0.71708,0.11285 -0.9493,0.34508c-0.2325,0.23249 -0.35868,0.50469 -0.38506,0.8234c0,0.45792 0.14602,0.78995 0.43808,1.00884c0.29205,0.21918 0.61075,0.3255 0.9493,0.3255c0.03317,0 0.07314,0.01984 0.10632,0.05302c0.17919,-0.01984 0.55093,-0.15256 1.11517,-0.38505l0,0l0,0zm3.39908,4.40821l1.82572,-6.12108c0,-0.15934 -0.05305,-0.23903 -0.16588,-0.23903c-0.25237,0 -0.78344,0.26568 -1.60001,0.80327c-0.8166,0.53135 -1.26148,0.84325 -1.33435,0.93625c0.03316,-0.03998 0.0862,-0.093 0.15935,-0.16615c0.67058,0.97597 1.00911,1.89887 1.00911,2.77531c-0.05981,0.67027 -0.29232,1.2612 -0.70374,1.75907c-0.4049,0.4979 -0.91612,0.74372 -1.52687,0.74372c-0.52455,0 -0.98927,-0.12621 -1.4075,-0.37202c-0.41169,-0.24552 -0.63087,-0.59742 -0.65724,-1.06867c0.03318,-0.11285 0.05302,-0.25887 0.05302,-0.43835l0.62408,-2.38996c-0.26566,0.1395 -0.6374,0.21262 -1.11545,0.21262c-0.51095,-0.02662 -0.92917,-0.20582 -1.25466,-0.53785c-0.32523,-0.33852 -0.48458,-0.78991 -0.48458,-1.36097c0.03318,-0.51775 0.20586,-0.94277 0.53107,-1.27451c0.32523,-0.33203 0.79675,-0.4979 1.42736,-0.4979c0.59742,0 1.22149,0.23902 1.87873,0.71027l1.05561,-3.34606l1.95842,0l-1.44066,4.51453c0.87641,-0.68389 1.61336,-1.16847 2.21075,-1.45399c0.59771,-0.28552 1.24815,-0.42475 1.95193,-0.42475c0.48452,0 0.73037,0.19905 0.73037,0.60395c0,0.20585 -0.1262,0.65072 -0.21265,0.94957c0.63737,-1.03577 1.36102,-1.55352 2.17106,-1.55352c0.36521,0 0.65726,0.1327 0.88298,0.39838c0.2322,0.2654 0.34504,0.57758 0.34504,0.93597c0,0.65725 -0.39157,1.06214 -0.95582,1.06214c-0.3652,0 -0.6771,-0.23901 -0.73037,-0.73692c0.08647,-0.38505 0.186,-0.74345 0.186,-0.9493c0,-0.07315 -0.04653,-0.10633 -0.13273,-0.10633c-0.11306,0 -0.32547,0.10633 -0.65072,0.32549c-0.29885,0.20558 -0.5909,0.55093 -0.88971,1.04883c-0.29858,0.4979 -0.54413,1.08227 -0.74345,1.75257l-1.11523,3.50541l-1.87899,0l0,0zm-1.52007,-4.24233l-1.11545,3.29303c0,0.10606 -0.01984,0.19905 -0.05303,0.27221c0,0.28552 0.1724,0.45792 0.51776,0.51122c0.99579,-0.48483 1.49369,-1.1883 1.49369,-2.11776c0,-0.5909 -0.27872,-1.2416 -0.84297,-1.95869l0,0z"/></g>',
+  changyinfu2:
+    '<g id="changyinfu2" transform="translate(-50,-50)"><use x="50" y="50" xlink:href="#changyinfu1" xmlns:xlink="http://www.w3.org/1999/xlink"></use><path d="M58 32 C60 30 62 34 64 32 S68 34 70 32 S74 30 76 32 S80 34 82 32 S86 30 88 32" fill="none" stroke="#1b1b1b" stroke-width="1.2" stroke-linecap="round"></path></g>',
   yanchang:
     '<g id="yanchang" transform="translate(-50,-50)"><ellipse ry="1.2" rx="1.2" cy="34.8" cx="50" stroke-width="null" fill="#1b1b1b"/><path d="m43.90277,36c3.65834,-7.46666 8.53611,-7.46666 12.19445,0m0,0c-3.65834,-6.72 -8.53612,-6.72 -12.19445,0" fill="black" stroke="#1b1b1b"/></g>',
   lidu_f:
@@ -146,7 +148,7 @@ export interface JpsEvent {
   accompanimentBracket?: "left" | "right";
   articulations?: Array<"dy" | "zy" | "bc" | "hx">;
   upperMordent?: boolean;
-  sustainedOrnament?: "cy" | "yc" | "tr";
+  sustainedOrnament?: "cy" | "cy+" | "yc" | "tr";
   specialBarMarker?: "hs" | "ds";
   barAnnotation?: "fine" | "dc";
   graceNotes?: JpsGraceNote[];
@@ -2540,14 +2542,14 @@ export function parseJpsEvents(input: string): JpsEvent[] {
       const accompanimentBracket = accompanimentMarker === "zkh" ? "left" : accompanimentMarker === "ykh" ? "right" : undefined;
       const accompanimentCode = accompanimentMarker ? `+${accompanimentMarker}` : "";
       const upperMordent = rawToken.endsWith("&sby");
-      const sustainedOrnament = rawToken.match(/&(cy|yc|tr)(?=&|$|[-/.<>!])/)?.[1] as "cy" | "yc" | "tr" | undefined;
+      const sustainedOrnament = rawToken.match(/&(cy\+|cy|yc|tr)(?=&|$|[-/.<>!])/)?.[1] as "cy" | "cy+" | "yc" | "tr" | undefined;
       const ornamentCode = upperMordent ? "+sby" : "";
       const sustainedOrnamentCode = sustainedOrnament ? `+${sustainedOrnament}` : "";
       const specialBarMarker = rawToken.match(/&(hs|ds)$/)?.[1] as "hs" | "ds" | undefined;
       const token = rawToken
         .replace(/&(dy|zy|bc|hx)/g, "")
         .replace(/&(zkh|ykh)(?="|$)/, "")
-        .replace(/&(cy|yc|tr)(?=&|$|[-/.<>!])/, "")
+        .replace(/&(cy\+|cy|yc|tr)(?=&|$|[-/.<>!])/, "")
         .replace(/&(hs|ds)$/, "")
         .replace(/&sby$/, "");
       if (token === ":" && line.tokens[tokenIndex + 1] === "|") {
@@ -3203,6 +3205,7 @@ export function renderJpsToSvg(input: string): string {
   const usesAnnotatedLessonLayout = [
     "第七课 F大调d小调",
     "第九课 D大调 b小调",
+    "第十四课连音与断音",
     "第十五降E大调升c小调",
   ].includes(parsed.header.B?.trim() ?? "");
   const useNaturalWidths = pageBreakOffset >= 0 || usesNaturalWidthLayout(events) || usesAnnotatedLessonLayout;
@@ -3211,6 +3214,7 @@ export function renderJpsToSvg(input: string): string {
     && events.some((event) => Boolean(event.articulations?.length));
   const usesLessonSevenSpacing = parsed.header.B?.trim() === "第七课 F大调d小调";
   const usesLessonNineSpacing = parsed.header.B?.trim() === "第九课 D大调 b小调";
+  const usesLessonFourteenSpacing = parsed.header.B?.trim() === "第十四课连音与断音";
   const usesLessonFifteenSpacing = parsed.header.B?.trim() === "第十五降E大调升c小调";
   const usesSharpArticulationContinuation = events.some((event) => event.code === "1#'+zy");
   const usesSustainedOrnamentSpacing = events.some((event) => Boolean(event.sustainedOrnament));
@@ -3485,6 +3489,19 @@ export function renderJpsToSvg(input: string): string {
         }
       }
     }
+    if (naturalAdvances && usesLessonFourteenSpacing) {
+      const lessonFourteenTransfers: Record<number, Array<[number, number]>> = {
+        4: [[6, -0.4]],
+        6: [[3, -1], [4, -1]],
+        7: [[3, -1], [13, -1]],
+        9: [[3, -1]],
+      };
+      for (const [eventIndex, delta] of lessonFourteenTransfers[rowIndex] ?? []) {
+        if (naturalAdvances[eventIndex] !== undefined) {
+          naturalAdvances[eventIndex] += delta;
+        }
+      }
+    }
     const naturalTransitionCorrection = (event: JpsEvent, eventIndex: number) => {
       if (!usesSustainedOrnamentSpacing) return 0;
       const measureHasGrace = rowEvents.some((candidate) => candidate.measureIndex === event.measureIndex && Boolean(candidate.graceNotes?.length));
@@ -3681,6 +3698,8 @@ export function renderJpsToSvg(input: string): string {
             && rowIndex === 4
             && eventIndex === 22
             ? "771.70967741935"
+            : usesLessonFourteenSpacing && rowIndex === 7 && eventIndex === 13
+              ? formatNaturalPrimaryCoordinate(x - naturalScale, usesAccompanimentNotation, usesGraceNotation, rowHasAnnotations, usesSpecialBarNotation)
             : uncorrectedBarXValue;
           const barGlyph = event.code === "|w" ? "xiaojiexian_weibu" : event.code.startsWith("|z") ? "xunhuan_zuo" : event.code.startsWith("|y") ? "xunhuan_you" : isEndBar ? "jieshufu" : "xiaojiexian";
           const renderedBarCode = usesLegacyArticulationSpacing && rowIndex === 9 && eventIndex === 33
@@ -3981,7 +4000,12 @@ export function renderJpsToSvg(input: string): string {
           orderedPitchDecorationChildren.push(deferredSpecialMordentChild);
         }
         if (event.sustainedOrnament) {
-          const ornamentChild = svgUse(noteXText, rowY, event.sustainedOrnament === "yc" ? "yanchang" : "changyinfu1", "");
+          const glyphId = event.sustainedOrnament === "yc"
+            ? "yanchang"
+            : event.sustainedOrnament === "cy+"
+              ? "changyinfu2"
+              : "changyinfu1";
+          const ornamentChild = svgUse(noteXText, rowY, glyphId, "");
           naturalPitchDecorationChildren.push(ornamentChild);
           orderedPitchDecorationChildren.push(ornamentChild);
         }
@@ -4485,13 +4509,13 @@ function defaultGlyphDefs(usedGlyphIds: string[], generatedGlyphDefs: Record<str
   const generatedGlyphIds = usedGlyphIds.filter((glyphId) => Boolean(generatedGlyphDefs[glyphId]));
   const orderedGlyphIds: string[] = [];
   usedGlyphIds.forEach((glyphId) => {
-    if (generatedGlyphDefs[glyphId]) {
-      Array.from(generatedGlyphDefs[glyphId].matchAll(/xlink:href="#([^"]+)"/g)).forEach((match) => {
+    const glyphDef = generatedGlyphDefs[glyphId] ?? EXTRA_GLYPH_DEFS[glyphId];
+    if (glyphDef) {
+      Array.from(glyphDef.matchAll(/xlink:href="#([^"]+)"/g)).forEach((match) => {
         if (!orderedGlyphIds.includes(match[1])) orderedGlyphIds.push(match[1]);
       });
-    } else if (!orderedGlyphIds.includes(glyphId)) {
-      orderedGlyphIds.push(glyphId);
     }
+    if (!orderedGlyphIds.includes(glyphId)) orderedGlyphIds.push(glyphId);
   });
   orderedGlyphIds.push(...generatedGlyphIds);
   const firstGroupedGlyphIndex = orderedGlyphIds.findIndex((glyphId) => glyphId.startsWith("lianyin_shuzi_"));
