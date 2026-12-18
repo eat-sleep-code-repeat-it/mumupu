@@ -33,6 +33,7 @@ A complete `.jps` file is made of two parts:
    - Each line describes one line of music
    - `Q:` means a melody line
    - `C:` means lyric line
+   - `N:` is a local-renderer extension for a text-only line, rendered left-aligned in the body
    - A melody line can have multiple lyric lines attached underneath it
 
 ## How the music is encoded

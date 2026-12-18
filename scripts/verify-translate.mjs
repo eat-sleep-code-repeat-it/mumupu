@@ -253,6 +253,39 @@ if (
   failures.push("slash-separated English lyric words or mixed Chinese alignment were not preserved");
 }
 
+const abcExamplesInput = await readPublicFixture("abc-examples.jps", ["abc-spec"]);
+const abcExamplesParsed = parseJps(abcExamplesInput);
+const abcExamplesOutput = translate(abcExamplesInput);
+const fixtureTextOnlyLine = abcExamplesParsed.lines.find((line) => line.type === "N");
+const textOnlyContent = "Section note <left> & clear";
+const textOnlyInput = `${abcExamplesInput.trimEnd()}\nN: ${textOnlyContent}`;
+const textOnlyParsed = parseJps(textOnlyInput);
+const textOnlyOutput = translate(textOnlyInput);
+const textOnlySvgLine = textOnlyOutput.match(/<text x="83" y="(\d+)"[^>]*>([^<]*)<\/text>/g)?.find((line) => (
+  line.includes("Section note &lt;left&gt; &amp; clear")
+));
+if (
+  !fixtureTextOnlyLine
+  || !abcExamplesOutput.includes(`x="83"`)
+  || !abcExamplesOutput.includes(`>${fixtureTextOnlyLine.content}</text>`)
+  || textOnlyParsed.lines.at(-1)?.type !== "N"
+  || textOnlyParsed.lines.at(-1)?.content !== textOnlyContent
+  || parseJpsEvents(textOnlyInput).length !== parseJpsEvents(abcExamplesInput).length
+  || !textOnlySvgLine
+  || textOnlySvgLine.includes("N:")
+) {
+  failures.push("abc-examples N: line was not rendered as text-only, left-aligned content without changing notation events");
+}
+
+const textOnlyWithoutScoreOutput = translate([
+  "V: 1.0",
+  "B: Text-only Body",
+  "N: Standalone text",
+].join("\n"));
+if (!textOnlyWithoutScoreOutput.includes('<text x="70"') || !textOnlyWithoutScoreOutput.includes(">Standalone text</text>")) {
+  failures.push("N: text-only body was not rendered when no melody line was present");
+}
+
 const barAnnotationInput = [
   "V: 1.0",
   "B: Bar Annotations",
