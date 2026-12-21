@@ -3771,8 +3771,10 @@ export function renderJpsToSvg(input: string): string {
         } else {
           x += isHiddenBar
             ? (event.code === "|*" ? barAdvance : 0)
-            : isEndBar || isLeadingBar || isClosingBar
+            : isEndBar || isClosingBar
               ? 0
+              : isLeadingBar
+                ? rowHasGroupedNotes || rowIsCompactPlainDense ? 0 : barAdvance
               : hasCustomBeatControls ? compactNoteStep * 1.3 : barAdvance;
         }
         return;

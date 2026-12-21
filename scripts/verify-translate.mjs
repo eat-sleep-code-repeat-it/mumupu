@@ -318,6 +318,32 @@ if (lessonTwentyFinalBarX !== "923") {
   failures.push(`20-第二十课移舌跳奏.jps: final closing bar should align with Zhipu at x=923, got ${lessonTwentyFinalBarX ?? "<missing>"}`);
 }
 
+const lessonThreeInput = await readFile(path.join(
+  workspaceRoot,
+  "public",
+  "何家义从零起步学口琴",
+  "03-第三课C大调a小调.jps",
+), "utf8");
+const lessonThreeLineText = "| 5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - |";
+const lessonThreeLineIndex = parseJps(lessonThreeInput).lines.findIndex((line) => line.type === "Q" && line.content === lessonThreeLineText);
+const lessonThreeLineEvents = parseJpsEvents(lessonThreeInput).filter((event) => event.lineIndex === lessonThreeLineIndex);
+const lessonThreeOutput = translate(lessonThreeInput);
+const lessonThreeBar = lessonThreeLineEvents.find((event) => event.type === "bar");
+const lessonThreeFirstNote = lessonThreeLineEvents.find((event) => event.type === "note");
+const lessonThreeBarX = lessonThreeBar
+  ? lessonThreeOutput.match(new RegExp(`<use\\b(?=[^>]*notepos="${lessonThreeBar.notepos}")[^>]*>`))?.[0].match(/\bx="([^"]+)"/)?.[1]
+  : null;
+const lessonThreeFirstNoteX = lessonThreeFirstNote
+  ? lessonThreeOutput.match(new RegExp(`<use\\b(?=[^>]*notepos="${lessonThreeFirstNote.notepos}")[^>]*>`))?.[0].match(/\bx="([^"]+)"/)?.[1]
+  : null;
+if (
+  !lessonThreeBarX
+  || !lessonThreeFirstNoteX
+  || Number(lessonThreeFirstNoteX) - Number(lessonThreeBarX) < 20
+) {
+  failures.push(`03-第三课C大调a小调.jps: leading bar overlaps the first note on the selected line (bar=${lessonThreeBarX ?? "<missing>"}, note=${lessonThreeFirstNoteX ?? "<missing>"})`);
+}
+
 const lessonFourteenInput = await readFile(path.join(
   workspaceRoot,
   "public",
