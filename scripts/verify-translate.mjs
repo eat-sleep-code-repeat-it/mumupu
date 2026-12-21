@@ -24,6 +24,17 @@ function notationGlyphSequence(svg) {
   return [...svg.matchAll(/<use\b[^>]*xlink:href="#([^"]+)"/g)].map((match) => match[1]);
 }
 
+function notationCoordinatesAtY(svg, y) {
+  return [...svg.matchAll(/<use\b[^>]*>/g)]
+    .map(({ 0: tag }) => ({
+      id: tag.match(/(?:xlink:)?href="#([^"]+)"/)?.[1],
+      x: Number(tag.match(/\bx="([^"]+)"/)?.[1]),
+      y: Number(tag.match(/\by="([^"]+)"/)?.[1]),
+    }))
+    .filter((use) => use.y === y && (use.id === "xiaojiexian" || /^shuzi_b_[0-7]$/.test(use.id ?? "")))
+    .map((use) => use.x);
+}
+
 function normalizeSvgForParity(svg) {
   return svg
     .replace(/\r\n?/g, "\n")
@@ -316,6 +327,33 @@ const lessonTwentyEndingBars = [...lessonTwentyOutput.matchAll(/<use\b(?=[^>]*hr
 const lessonTwentyFinalBarX = lessonTwentyEndingBars.at(-1)?.[0].match(/\bx="([^"]+)"/)?.[1];
 if (lessonTwentyFinalBarX !== "923") {
   failures.push(`20-第二十课移舌跳奏.jps: final closing bar should align with Zhipu at x=923, got ${lessonTwentyFinalBarX ?? "<missing>"}`);
+}
+
+const lessonFourInput = await readFile(path.join(
+  workspaceRoot,
+  "public",
+  "何家义从零起步学口琴",
+  "04-第四课演奏升降半音.jps",
+), "utf8");
+const lessonFourOutput = translate(lessonFourInput);
+const lessonFourExpectedRows = [
+  [83, 118, 153],
+  [
+    83, 126.93569131833, 173.61736334405, 201.07717041801, 234.02893890675,
+    280.71061093248, 321.90032154341, 349.36012861736, 382.31189710611,
+    426.24758842444, 464.69131832797, 492.15112540193, 525.10289389068,
+    571.7845659164, 599.24437299035, 632.1961414791, 678.87781350482,
+    711.82958199357, 744.78135048232, 796.95498392283, 829.90675241158,
+    862.85852090032, 923,
+  ],
+];
+const lessonFourActualRows = [266, 344].map((y) => notationCoordinatesAtY(lessonFourOutput, y));
+if (lessonFourExpectedRows.some((expected, rowIndex) => {
+  const actual = lessonFourActualRows[rowIndex] ?? [];
+  return actual.length !== expected.length
+    || expected.some((x, index) => Math.abs(x - (actual[index] ?? Number.NaN)) > 0.000001);
+})) {
+  failures.push("04-第四课演奏升降半音.jps: first two body rows differ from Zhipu note and bar coordinates");
 }
 
 const lessonThreeInput = await readFile(path.join(

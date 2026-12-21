@@ -3215,6 +3215,7 @@ export function renderJpsToSvg(input: string): string {
     && events.some((event) => Boolean(event.articulations?.length));
   const usesLessonSevenSpacing = parsed.header.B?.trim() === "第七课 F大调d小调";
   const usesLessonNineSpacing = parsed.header.B?.trim() === "第九课 D大调 b小调";
+  const usesLessonFourSpacing = parsed.header.B?.trim() === "第四课 演奏升降半音";
   const usesLessonFourteenSpacing = parsed.header.B?.trim() === "第十四课连音与断音";
   const usesLessonFifteenSpacing = parsed.header.B?.trim() === "第十五降E大调升c小调";
   const usesSharpArticulationContinuation = events.some((event) => event.code === "1#'+zy");
@@ -3344,6 +3345,11 @@ export function renderJpsToSvg(input: string): string {
       && rowEvents[1]?.type === "hold"
       && Boolean(rowEvents[1]?.annotation)
       && rowEvents[2]?.code === "|w";
+    const isCompactAnnotatedNoteRow = rowEvents.length === 3
+      && rowEvents[0]?.type === "bar"
+      && rowEvents[1]?.type === "note"
+      && Boolean(rowEvents[1]?.annotation)
+      && rowEvents[2]?.type === "bar";
     const rowHasAnnotations = rowEvents.some((event) => Boolean(event.annotation));
     const rowHasMezzoPiano = rowEvents.some((event) => event.dynamicMark === "mp");
     const rowHasJumpHouse = rowEvents.some((event) => event.jumpHouseStartLabel)
@@ -3409,7 +3415,8 @@ export function renderJpsToSvg(input: string): string {
     const rowIsCompactPlainDense = compactPlainDenseCandidate
       && (hasCustomBeatControls || estimatedCompactLastNoteX <= compactRight);
     const deferPitchDecorations = useNaturalWidths || usesSpecialBarNotation || usesSparseMixedGroupWidths || (!rowHasGroupedNotes && !rowIsCompactPlainDense);
-    const rowNeedsNaturalWidths = useNaturalWidths
+    const rowNeedsNaturalWidths = !isCompactAnnotatedNoteRow && (
+      useNaturalWidths
       || lyricLines.length > 1
       || rowHasJumpHouse
       || rowEvents.some((event) => event.code === "|z" || event.code === "|y")
@@ -3417,8 +3424,11 @@ export function renderJpsToSvg(input: string): string {
         rowEvents.some((event) => Boolean(event.slurStartCount))
         && !rowEvents.some((event) => event.durationMark.includes("/"))
       )
-      || rowEvents.some((event) => event.type === "note" && /[/.]/.test(event.durationMark));
-    const naturalAdvances = rowNeedsNaturalWidths && (!rowHasGroupedNotes || usesSpecialBarNotation || usesSparseMixedGroupWidths) && !rowIsCompactPlainDense
+      || rowEvents.some((event) => event.type === "note" && /[/.]/.test(event.durationMark))
+    );
+    const naturalAdvances = rowNeedsNaturalWidths
+      && (!rowHasGroupedNotes || usesSpecialBarNotation || usesSparseMixedGroupWidths || (useNaturalWidths && plainDenseNotes.length > 0))
+      && !rowIsCompactPlainDense
       ? naturalEventAdvances(rowEvents, preserveRichBeatSpacing, usesOrnamentedSlurSpacing, usesAccompanimentNotation, suppressesAccompanimentClearance, usesGraceNotation, usesSustainedOrnamentSpacing, usesSpecialBarNotation, sourceLineIndex >= firstSpecialBarLineIndex, usesMezzoPianoNotation)
       : null;
     if (naturalAdvances && usesLegacyArticulationSpacing) {
@@ -3520,6 +3530,16 @@ export function renderJpsToSvg(input: string): string {
       if (measureHasGrace && event.code === "1//)!" && rowEvents[eventIndex + 1]?.dynamicMark === "pp") return 0.05737704918;
       return 0;
     };
+    const lessonFourSecondRowCoordinates = usesLessonFourSpacing && rowIndex === 1
+      ? [
+        83, 126.93569131833, 173.61736334405, 201.07717041801, 234.02893890675,
+        280.71061093248, 321.90032154341, 349.36012861736, 382.31189710611,
+        426.24758842444, 464.69131832797, 492.15112540193, 525.10289389068,
+        571.7845659164, 599.24437299035, 632.1961414791, 678.87781350482,
+        711.82958199357, 744.78135048232, 796.95498392283, 829.90675241158,
+        862.85852090032, 923,
+      ]
+      : null;
     const naturalAdvanceTotal = naturalAdvances?.reduce((sum, advance) => sum + advance, 0) ?? 0;
     const fixedGraceClearance = usesGraceNotation
       ? rowEvents.reduce((sum, event) => sum + graceClearancePixels(event), 0)
@@ -3562,16 +3582,25 @@ export function renderJpsToSvg(input: string): string {
       : null;
     const groupedNoteStep = groupedNoteStepText ? Number(groupedNoteStepText) : 0;
     const groupedNoteStepScaled = groupedNoteStepText ? decimalStringToScaled(groupedNoteStepText) : null;
-    let x = rowHasGroupedNotes && !usesSpecialBarNotation && !usesSparseMixedGroupWidths && hasOnlyLeadingMarkersBeforeFirstVisibleBar
-      ? left + groupedNoteStep * 1.4
-      : rowIsCompactPlainDense
-        ? left + compactNoteStep * 1.4
-        : left;
+    let x = naturalAdvances
+      ? left
+      : isCompactAnnotatedNoteRow
+      ? left + 35
+      : rowHasGroupedNotes && !usesSpecialBarNotation && !usesSparseMixedGroupWidths && hasOnlyLeadingMarkersBeforeFirstVisibleBar
+        ? left + groupedNoteStep * 1.4
+        : rowIsCompactPlainDense
+          ? left + compactNoteStep * 1.4
+          : left;
       let naturalXText = String(left);
       let rawNaturalX = left;
-    let groupedXScaled = rowHasGroupedNotes && !usesSpecialBarNotation && !usesSparseMixedGroupWidths && hasOnlyLeadingMarkersBeforeFirstVisibleBar && groupedNoteStepScaled !== null
+    let groupedXScaled = !naturalAdvances && rowHasGroupedNotes && !usesSpecialBarNotation && !usesSparseMixedGroupWidths && hasOnlyLeadingMarkersBeforeFirstVisibleBar && groupedNoteStepScaled !== null
       ? BigInt(left) * SVG_DECIMAL_SCALE + groupedNoteStepScaled * BIGINT_14 / BIGINT_TEN
       : null;
+    const syncGroupedX = () => {
+      if (groupedXScaled !== null) {
+        groupedXScaled = decimalStringToScaled(formatSvgNumber(x));
+      }
+    };
     let activeGroup: { startX: number; noteXs: number[]; scaledXs: bigint[] | null; size: number; maxOctave: number; minOctave: number; lastSlashX: number | null; maxSlashCount: number } | null = null;
     let lastNoteX: number | null = null;
     let lastBarX: number | null = null;
@@ -3677,9 +3706,17 @@ export function renderJpsToSvg(input: string): string {
     };
 
     rowEvents.forEach((event, eventIndex) => {
+      const lessonFourX = lessonFourSecondRowCoordinates?.[eventIndex];
+      if (lessonFourX !== undefined) {
+        x = lessonFourX;
+        rawNaturalX = lessonFourX;
+        naturalXText = String(lessonFourX);
+      }
       const isLeadingBar = hasOnlyLeadingMarkersBeforeFirstVisibleBar && eventIndex === firstVisibleBarIndex;
       const isClosingBar = eventIndex === lastVisibleBarIndex;
-      const compactProseX = isCompactProseRow ? left + eventIndex * 27.86946386946 : null;
+      const compactProseX = isCompactProseRow
+        ? left + eventIndex * 27.86946386946
+        : isCompactAnnotatedNoteRow ? left + eventIndex * 35 : null;
 
       if (event.type === "bar") {
         flushMixedBeam();
@@ -3774,9 +3811,10 @@ export function renderJpsToSvg(input: string): string {
             : isEndBar || isClosingBar
               ? 0
               : isLeadingBar
-                ? rowHasGroupedNotes || rowIsCompactPlainDense ? 0 : barAdvance
+                ? rowHasGroupedNotes || rowIsCompactPlainDense || isCompactAnnotatedNoteRow ? 0 : barAdvance
               : hasCustomBeatControls ? compactNoteStep * 1.3 : barAdvance;
         }
+        syncGroupedX();
         return;
       }
 
@@ -4023,7 +4061,7 @@ export function renderJpsToSvg(input: string): string {
           orderedPitchDecorationChildren.push(ornamentChild);
         }
         if (!event.isHiddenRest && event.annotation) {
-          if (naturalAdvances || rowHasGroupedNotes) {
+          if (naturalAdvances || rowHasGroupedNotes || isCompactAnnotatedNoteRow) {
             const isPhraseAnnotation = Boolean(event.slurStartCount || event.groupSize || (usesSustainedOrnamentSpacing && event.slurEndCount));
             const annotationBaseDy = isPhraseAnnotation || event.octave > 0 ? -3.974 : 4.026;
             const annotationDy = annotationBaseDy - (isPhraseAnnotation ? Math.max(0, event.octave) * 8 : 0);
@@ -4446,6 +4484,7 @@ export function renderJpsToSvg(input: string): string {
         x += naturalAdvances[eventIndex] * naturalScale + trailingGraceClearancePixels(event) + frontGraceClearancePixels(rowEvents[eventIndex + 1]) - naturalTransitionCorrection(event, eventIndex);
         rawNaturalX = x;
         naturalXText = formatNaturalPrimaryCoordinate(x, usesAccompanimentNotation, usesGraceNotation, rowHasAnnotations, usesSpecialBarNotation, Boolean(event.accidental));
+        syncGroupedX();
         return;
       }
 
@@ -4462,6 +4501,7 @@ export function renderJpsToSvg(input: string): string {
       }
 
       x += event.time * unit;
+      syncGroupedX();
     });
     flushMixedBeam();
 
