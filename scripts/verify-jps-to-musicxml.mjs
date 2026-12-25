@@ -154,7 +154,7 @@ assert.ok(
 );
 
 const halfMountainRainScript = await readFile(
-  new URL("../public/100首练习/0010-半山听雨.jps", import.meta.url),
+  new URL("../public/100首练习/0010-半山听雨-杨青-固定调.jps", import.meta.url),
   "utf8",
 );
 const halfMountainRainScore = parseMusicXML(convertJpsToMusicXML(halfMountainRainScript).musicXml);

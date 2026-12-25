@@ -25,16 +25,16 @@
 ## 
 ## transpose from one key to another
 ##    e.x.  we want to move all notes up 5 half-note. the following two ways give you same result
-##        python zhipu-transpose.py -a 5 -i songs/Londonderry.jps
-##        python zhipu-transpose.py -m F -k C -i songs/Londonderry.jps
+##        python zhipu-transpose.py -a 5 -i songs/伦敦德里小调.jps
+##        python zhipu-transpose.py -m F -k C -i songs/伦敦德里小调.jps
 ##      or one octave lower
-##        python zhipu-transpose.py -a -7 -i songs/Londonderry.jps
+##        python zhipu-transpose.py -a -7 -i songs/伦敦德里小调.jps
 ##
 ## Some examples to transpose movable-do from one key to harmonica key
-##    python zhipu-transpose.py -m F -k C -a 0   -i songs/tianyi.jps
-##    python zhipu-transpose.py -m F -k C -a 0   -i songs/tianyi.jps -o songs/tianyi.txt
-##    python zhipu-transpose.py -m F -k C -a -12 -i songs/tianyi.jps
-##    python zhipu-transpose.py -m F -k C -a 0   -i songs/tianyi.jps -o songs/tianyi.txt
+##    python zhipu-transpose.py -m F -k C -a 0   -i songs/假如爱有天意.jps
+##    python zhipu-transpose.py -m F -k C -a 0   -i songs/假如爱有天意.jps -o songs/tianyi.txt
+##    python zhipu-transpose.py -m F -k C -a -12 -i songs/假如爱有天意.jps
+##    python zhipu-transpose.py -m F -k C -a 0   -i songs/假如爱有天意.jps -o songs/tianyi.txt
 ##    python zhipu-transpose.py -m Eb -k C -a 0 -i songs/WaltzNo2.jps
 
 ## You can also see how each note is transposed

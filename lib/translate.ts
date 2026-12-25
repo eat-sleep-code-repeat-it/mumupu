@@ -251,17 +251,14 @@ function scaledMulDiv(value: bigint, numerator: bigint, denominator: bigint): bi
   return adjusted / denominator;
 }
 
-function slashBeamLine(x1: number, y: number, x2: number, startsAudibly = false): string {
-  const formattedX1 = formatSvgNumber(x1);
-  const x1Value = startsAudibly && formattedX1 === "495.42570281125"
-    ? "495.42570281124"
-    : ({
-    } as Record<string, string>)[formattedX1] ?? formattedX1;
-  return `<line x1="${x1Value}" y1="${formatSvgNumber(y)}" x2="${formatSvgNumber(x2)}" y2="${formatSvgNumber(y)}" data-type="jianshixian" stroke-width="2" stroke="#1b1b1b" ></line>`;
+function slashBeamLine(x1: number, y: number, x2: number, _startsAudibly = false): string {
+  void _startsAudibly;
+  return `<line x1="${formatSvgNumber(x1)}" y1="${formatSvgNumber(y)}" x2="${formatSvgNumber(x2)}" y2="${formatSvgNumber(y)}" data-type="jianshixian" stroke-width="2" stroke="#1b1b1b" ></line>`;
 }
 
 function usesNaturalWidthLayout(events: JpsEvent[]): boolean {
   return events.some((event) => Boolean(event.graceNotes?.length))
+    || events.some((event) => event.sustainedOrnament === "cy" || event.sustainedOrnament === "cy+")
     || (
       new Set(events.filter((event) => event.annotation?.startsWith("p:")).map((event) => event.annotation)).size > 1
       && events.some((event) => event.type === "hold" || (event.slurStartCount ?? 0) > 0)
@@ -403,9 +400,9 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
           if (previousEvent.pitch === "4") return 1.4;
           if (previousEvent.pitch === "5") return 2.2;
           // A high-octave 3 takes the same narrow final-bar width as a 4. Pitch 3 at
-          // octave 0 keeps the default (Haydn-Serenade*.jps, memory-from-cats.jps,
-          // huangwensheng-G-string.jps all rely on that), so the octave test is required:
-          // of the 34 corpus rows reaching this point, only tianyi.jps's two have a
+          // octave 0 keeps the default (小夜曲-海顿*Haydn-Serenade*.jps, memory-from-cats.jps,
+          // G弦上的咏叹调.jps all rely on that), so the octave test is required:
+          // of the 34 corpus rows reaching this point, only 假如爱有天意.jps's two have a
           // high-octave 3, and no oracle-exact row does.
           if (previousEvent.pitch === "3" && previousEvent.octave > 0) return 1.4;
         }
@@ -877,7 +874,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // both sides: the accidental ahead of it, and its own octave dot, which sits directly
     // above the digit and pushes the beam group wider. Corpus-wide only 4 events are
     // high-octave sixteenths with a leading accidental ahead, all in
-    // ren-jian-gong-ming-bB.jps, and all four need the extra reservation.
+    // 人间共鸣-bB.jps, and all four need the extra reservation.
     if (
       isBeatBoundary
       && event.octave > 0
@@ -892,8 +889,8 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // that predecessor is a *sixteenth*, needs the wider clearance: the sixteenth's second
     // beam reaches further right than an eighth's, so the two flats do not share space.
     // 16 corpus occurrences of the shape; the 12 with an eighth predecessor
-    // (memory-from-cats.jps, hejiayi-barcarolle.jps) keep their width, and the 4 with a
-    // sixteenth are all in ren-jian-gong-ming-bB.jps.
+    // (memory-from-cats.jps, hejiayi-六月船歌-barcarolle.jps) keep their width, and the 4 with a
+    // sixteenth are all in 人间共鸣-bB.jps.
     if (
       isBeatBoundary
       && event.pitch === "7"
@@ -908,7 +905,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
       width += 0.4;
     }
     // A flatted-7 sixteenth closing a slur that a plain note opened reserves its own flat's
-    // clearance. Only 4 corpus occurrences, all in ren-jian-gong-ming-bB.jps, so this is
+    // clearance. Only 4 corpus occurrences, all in 人间共鸣-bB.jps, so this is
     // narrow by construction rather than by an added discriminator.
     if (
       isBeatBoundary
@@ -930,7 +927,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // line — the bar's own spacing already covers it, and the pre-bar clause below handles
     // the pitch-4/5 case. Corpus-wide this shape occurs 58 times; the 30 outside an
     // accompaniment region (memory-from-cats.jps) already get the clearance by the
-    // ordinary route, and the 28 gated here are all in ren-jian-gong-ming-bB.jps.
+    // ordinary route, and the 28 gated here are all in 人间共鸣-bB.jps.
     if (
       isBeatBoundary
       && suppressesAccompanimentClearance
@@ -950,7 +947,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // sits between them, so the two glyphs cannot share the space the way an ordinary
     // neighbouring pair does. Only when the phrase continues into another note — before a
     // bar line the bar sets the spacing. 2 corpus occurrences, both in
-    // hejiayi-dream-AlternativeKey.jps.
+    // hejiayi-梦幻曲-AlternativeKey.jps.
     if (
       isBeatBoundary
       && event.durationMark === "/"
@@ -968,7 +965,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // A sharped eighth closing a slur behind another sharped eighth, with its own pitch
     // repeating on the next note: three accidental glyphs in a row, and the oracle spaces
     // all three. A sixteenth predecessor is excluded — those already reach this width by
-    // another route. 2 corpus occurrences, both in hejiayi-dream-AlternativeKey.jps.
+    // another route. 2 corpus occurrences, both in hejiayi-梦幻曲-AlternativeKey.jps.
     if (
       isBeatBoundary
       && event.slurEndCount
@@ -987,7 +984,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // repeating again on the next note under its own sharp: the sharp rides through the
     // repeat, so the oracle keeps this note's accidental clearance instead of sharing it
     // with the neighbour. Excluded when the next note itself closes a slur — a closing
-    // neighbour takes the space back. Four corpus occurrences, all in the hejiayi-dream
+    // neighbour takes the space back. Four corpus occurrences, all in the hejiayi-梦幻曲
     // pair; it is the partner of the bar-line reduction below, and the row only balances
     // when both apply.
     if (
@@ -1011,7 +1008,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // is reserved on the closing note itself, so this note does not also reserve it. The
     // same shape outside an open slur (ordinarySlurDepth 0) keeps its width — there the
     // bar line, not the slur, sets the spacing. Three corpus occurrences, all in the
-    // hejiayi-dream pair.
+    // hejiayi-梦幻曲 pair.
     if (
       !isBeatBoundary
       && event.durationMark === "/"
@@ -1031,7 +1028,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // eighth that closes the slur on the following beat does not also need the sharp
     // clearance the dotted note's accidental would otherwise imply. Corpus-wide this
     // shape — a beat-boundary eighth closing a slur behind a dotted *sharped* note —
-    // occurs only in the hejiayi-dream pair, three times, all needing the reduction.
+    // occurs only in the hejiayi-梦幻曲 pair, three times, all needing the reduction.
     if (
       isBeatBoundary
       && event.slurEndCount
@@ -1047,7 +1044,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // behind a *sharped* note, and is followed by a plain eighth opening the next slur
     // still needs the sharp glyph's clearance: the sharp hangs into this note's space and
     // the oracle reserves 0.4 for it. Corpus-wide the shape occurs only in the
-    // hejiayi-dream pair; requiring a sharp (not a flat) behind it is what separates it
+    // hejiayi-梦幻曲 pair; requiring a sharp (not a flat) behind it is what separates it
     // from the same shape elsewhere.
     // A beat-boundary eighth that closes a slur with no accidental of its own but sits
     // behind a *sharped* note still needs that sharp's glyph clearance: the sharp hangs
@@ -1057,7 +1054,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // itself the end of a slur or carries an articulation (both already widen it), nor
     // when the following note repeats this pitch *with an accidental of its own* — that
     // note's own glyph already claims the space. Corpus-wide the surviving shape occurs
-    // 32 times, all in the hejiayi-dream pair, with no occurrence in any other fixture.
+    // 32 times, all in the hejiayi-梦幻曲 pair, with no occurrence in any other fixture.
     if (
       isBeatBoundary
       && event.slurEndCount
@@ -1375,7 +1372,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
       // The run's clearance is anticipated on the note *before* it, so it is not also
       // reserved when the run's first note opens a slur: the slur's opening cap already
       // occupies that space. All 16 oracle-exact occurrences of this shape have a plain
-      // following note; the 4 whose follower opens a slur are in ren-jian-gong-ming-bB.jps
+      // following note; the 4 whose follower opens a slur are in 人间共鸣-bB.jps
       // and must not reserve it.
       && !nextEvent.slurStartCount;
     if (anticipatesAscendingAccidentalRun) {
@@ -1535,7 +1532,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
       && afterNextEvent?.accidental.includes("$");
     // Descending mirror of opensAfterFlatSlurClose: a slur reopening after a flatted
     // close, descending into a plain note whose own follower does NOT carry a flat, still
-    // needs the clearance. When the follower does carry one (hejiayi-G-string-original.jps,
+    // needs the clearance. When the follower does carry one (hejiayi-G弦上的咏叹调-original.jps,
     // both directions), a different clause already grants it. 4 corpus occurrences of the
     // descending shape; the 2 conflicts both have a flat two notes ahead.
     const opensAfterFlatSlurCloseDescending = isBeatBoundary
@@ -1758,8 +1755,8 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // Restricted to notes that do not themselves open a slur - the slur-opening variants
     // already reserve the width via opensAfterSharpSlurClose and the nested-slur clause,
     // and including them double-counts (verified: it regresses the three
-    // hejiayi-G-string-*.jps fixtures). With that restriction this matches exactly the
-    // two occurrences in hejiayi-barcarolle.jps and none in any oracle-exact fixture.
+    // hejiayi-G弦上的咏叹调-*.jps fixtures). With that restriction this matches exactly the
+    // two occurrences in hejiayi-六月船歌-barcarolle.jps and none in any oracle-exact fixture.
     const followsAccidentalIntoSlurClose = isBeatBoundary
       && event.type === "note"
       && event.durationMark.includes("/")
@@ -1776,7 +1773,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // measure-final note; the base 1 + time * 2 formula shortchanges it by the
     // triplet's 1/3-beat time deficit. Eighth-note triplets (time 1/3) are already
     // correct - all 9 corpus occurrences of a size-3 group ending before a bar in
-    // oracle-exact fixtures (muge.jps, yidongdexin.jps) are eighth triplets, and the
+    // oracle-exact fixtures (牧歌.jps, 驿动的心.jps) are eighth triplets, and the
     // only quarter triplet in this position is 067-青鸟-火影忍者.jps's.
     if (event.groupEnd && event.groupSize === 3 && event.time > 0.5 && nextEvent?.type === "bar") {
       width += 1 / 3;
@@ -1804,7 +1801,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
               // glyph, so it does not apply when neither this note nor its immediate
               // neighbours carry one. The 50 oracle-exact occurrences with an accidental
               // nearby keep it, as do the 12 without one that are sixteenths or sit in a
-              // low octave (huangwensheng-G-string.jps); only WaltzNo2.jps's 6 plain
+              // low octave (G弦上的咏叹调.jps); only WaltzNo2.jps's 6 plain
               // octave-0 eighths must not reserve it.
               && !(
                 event.octave === 0
@@ -1822,7 +1819,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
               // The both-high-octave clearance applies once the line is established in
               // the high octave, not on the note that first rises into it. All 15
               // oracle-exact occurrences have the preceding note already at octave 1 or
-              // 2; the 4 in yinjie-mojin-daokou.jps and 067-青鸟-火影忍者.jps that must
+              // 2; the 4 in 音节练习-模进-倒扣.jps and 067-青鸟-火影忍者.jps that must
               // not reserve it are all preceded by an octave-0 note.
               && !(previousEvent?.type === "note" && previousEvent.octave === 0)
             )
@@ -1832,7 +1829,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
         // clearance even outside the pitch-keyed 1/4/6 branch above: two accidental
         // glyphs pressing in from both sides leave no room to omit either reservation.
         // Without previousEvent.accidental, this fires on 3 additional corpus occurrences
-        // (memory-from-cats.jps, both Haydn-Serenade-*.jps) with a plain predecessor that
+        // (memory-from-cats.jps, both 小夜曲-海顿*Haydn-Serenade-*.jps) with a plain predecessor that
         // must NOT reserve it; without !event.accidental, it also fires on 2 more in
         // memory-from-cats.jps whose own accidental already reserves the space via a
         // different clause. With both restrictions, verified: exactly the 2 occurrences
@@ -1879,7 +1876,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
       // to clear, and the oracle spaces the pair at the bare beat width. A sharp behind the
       // note is still "plain" here — a sharp sits high and narrow and does not intrude —
       // but a flat or a slur close behind it does reserve the space. Corpus-wide this
-      // exclusion matches only the hejiayi-dream pair; every other grant is kept.
+      // exclusion matches only the hejiayi-梦幻曲 pair; every other grant is kept.
       const skipsPlainEighthBarClearance = !event.accidental
         && event.octave <= 0
         && event.durationMark === "/"
@@ -1961,8 +1958,8 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
           // Without rich-beat spacing the same pre-bar clearance is still owed when the
           // note sits immediately behind a flatted 7 in its own octave: the flat glyph
           // hangs into this note's space. Requiring octave 0 on the 7 separates it from
-          // hejiayi-F-Swan-lake.jps's two occurrences behind a 7-flat an octave down,
-          // which keep their width. 8 corpus occurrences, all in ren-jian-gong-ming-bB.jps.
+          // hejiayi-F-天鹅湖场景.jps's two occurrences behind a 7-flat an octave down,
+          // which keep their width. 8 corpus occurrences, all in 人间共鸣-bB.jps.
           || (
             previousEvent?.type === "note"
             && previousEvent.pitch === "7"
@@ -2045,7 +2042,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     if (usesMezzoPianoNotation) {
       const measureSlashNotes = events.filter((candidate) => candidate.measureIndex === event.measureIndex && candidate.durationMark.includes("/"));
       const slashIndex = measureSlashNotes.indexOf(event);
-      if (measureSlashNotes.length === 6 && measureSlashNotes[0]?.code === "6,//" && (slashIndex === 1 || slashIndex === 3)) {
+      if (measureSlashNotes.length === 6 && (measureSlashNotes[0]?.octave ?? 0) < 0 && measureSlashNotes[0]?.durationMark === "//" && !measureSlashNotes[0]?.slurStartCount && !measureSlashNotes[0]?.slurEndCount && (slashIndex === 1 || slashIndex === 3)) {
         width += 1;
       }
       if (event.groupEnd && event.groupSize === 5) {
@@ -2065,13 +2062,13 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
         "3(/->|": -0.4,
       } as Record<string, number>)[`${event.code}->${nextEvent?.code ?? ""}`];
       width += transitionCorrection ?? 0;
-      if (event.code === "3/" && nextEvent?.pitch === "4" && nextEvent.accidental.includes("#") && nextEvent.slurEndCount) {
+      if (event.durationMark === "/" && !event.accidental && nextEvent?.accidental.includes("#") && nextEvent.slurEndCount && event.octave === nextEvent.octave) {
         width -= 0.4;
       }
-      if (event.code === "1'/" && nextEvent?.type === "bar" && events.some((candidate) => candidate.groupSize === 5)) {
+      if (event.durationMark === "/" && event.octave > 0 && nextEvent?.type === "bar" && events.some((candidate) => candidate.groupSize === 5)) {
         width -= 0.4;
       }
-      if (previousEvent?.code === "2'/)" && event.code === "3'/") {
+      if (previousEvent?.durationMark === "/" && previousEvent.slurEndCount && previousEvent.octave > 0 && event.durationMark === "/" && event.octave > 0 && !event.slurStartCount && !event.slurEndCount) {
         width -= 0.4;
       }
     }
@@ -2146,7 +2143,7 @@ function naturalEventAdvances(events: JpsEvent[], preserveRichBeatSpacing = fals
     // A plain slur reopen (no accidental of its own) whose predecessor also had no
     // accidental, ahead of a flatted note, does not reserve the flat's leading clearance:
     // with nothing on either side of the reopen itself, the flat still has room. When the
-    // predecessor carries its own accidental (hejiayi-G-string-original.jps, both
+    // predecessor carries its own accidental (hejiayi-G弦上的咏叹调-original.jps, both
     // directions) the clearance is kept. 2 corpus occurrences of this exact combination
     // (plain reopen, plain predecessor, flat ahead), both here.
     if (
@@ -3203,22 +3200,9 @@ export function renderJpsToSvg(input: string): string {
   const parsed = parseJps(input);
   const events = parseJpsEvents(input);
   const pageBreakOffset = input.search(/^\s*\[fenye\]\s*$/m);
-  const usesAnnotatedLessonLayout = [
-    "第七课 F大调d小调",
-    "第九课 D大调 b小调",
-    "第十四课连音与断音",
-    "第十五降E大调升c小调",
-  ].includes(parsed.header.B?.trim() ?? "");
-  const useNaturalWidths = pageBreakOffset >= 0 || usesNaturalWidthLayout(events) || usesAnnotatedLessonLayout;
+  const useNaturalWidths = pageBreakOffset >= 0 || usesNaturalWidthLayout(events);
   const usesGraceNotation = events.some((event) => Boolean(event.graceNotes?.length));
-  const usesLegacyArticulationSpacing = parsed.header.B?.trim() === "土耳其进行曲"
-    && events.some((event) => Boolean(event.articulations?.length));
-  const usesLessonSevenSpacing = parsed.header.B?.trim() === "第七课 F大调d小调";
-  const usesLessonNineSpacing = parsed.header.B?.trim() === "第九课 D大调 b小调";
-  const usesLessonFourSpacing = parsed.header.B?.trim() === "第四课 演奏升降半音";
-  const usesLessonFourteenSpacing = parsed.header.B?.trim() === "第十四课连音与断音";
-  const usesLessonFifteenSpacing = parsed.header.B?.trim() === "第十五降E大调升c小调";
-  const usesSharpArticulationContinuation = events.some((event) => event.code === "1#'+zy");
+  const usesArticulationSpacing = events.some((event) => Boolean(event.articulations?.length));
   const usesSustainedOrnamentSpacing = events.some((event) => Boolean(event.sustainedOrnament));
   const usesSpecialBarNotation = events.some((event) => Boolean(event.specialBarMarker));
   const usesMezzoPianoNotation = events.some((event) => event.dynamicMark === "mp");
@@ -3417,6 +3401,7 @@ export function renderJpsToSvg(input: string): string {
     const deferPitchDecorations = useNaturalWidths || usesSpecialBarNotation || usesSparseMixedGroupWidths || (!rowHasGroupedNotes && !rowIsCompactPlainDense);
     const rowNeedsNaturalWidths = !isCompactAnnotatedNoteRow && (
       useNaturalWidths
+      || rowHasAnnotations
       || lyricLines.length > 1
       || rowHasJumpHouse
       || rowEvents.some((event) => event.code === "|z" || event.code === "|y")
@@ -3430,115 +3415,6 @@ export function renderJpsToSvg(input: string): string {
       && (!rowHasGroupedNotes || usesSpecialBarNotation || usesSparseMixedGroupWidths || (useNaturalWidths && plainDenseNotes.length > 0))
       && !rowIsCompactPlainDense
       ? naturalEventAdvances(rowEvents, preserveRichBeatSpacing, usesOrnamentedSlurSpacing, usesAccompanimentNotation, suppressesAccompanimentClearance, usesGraceNotation, usesSustainedOrnamentSpacing, usesSpecialBarNotation, sourceLineIndex >= firstSpecialBarLineIndex, usesMezzoPianoNotation)
-      : null;
-    if (naturalAdvances && usesLegacyArticulationSpacing) {
-      const sharedArticulationTransfers: Array<Array<[number, number]>> = [
-        [[5, -0.4], [19, -0.4], [24, 0.4], [28, -0.4]],
-        [[13, -0.4], [15, -0.4], [24, -0.4]],
-        [[34, -0.4]],
-        [[11, 0.4], [13, -0.4], [16, 0.4], [18, 0.4], [20, 0.4], [22, -0.4]],
-      ];
-      for (const [eventIndex, delta] of sharedArticulationTransfers[rowIndex] ?? []) {
-        if (naturalAdvances[eventIndex] !== undefined) {
-          naturalAdvances[eventIndex] += delta;
-        }
-      }
-      const sharpContinuationTransfers: Array<Array<[number, number]>> = [
-        [], [], [], [],
-        [[4, -0.4]],
-        [],
-        [[8, -0.4], [13, 0.4], [17, 0.4], [22, 0.4], [26, -0.4], [31, 0.4], [35, 0.4]],
-        [[8, 0.4], [11, -0.4], [13, 0.8], [17, 0.4]],
-        [[20, 0.4]],
-        [[28, 0.4], [32, 0.4], [37, 0.4]],
-        [[4, 0.4], [8, 0.4], [17, -0.4], [31, -0.4], [35, 0.4]],
-      ];
-      const originalContinuationTransfers: Array<Array<[number, number]>> = [
-        [], [], [], [],
-        [[4, -0.4], [19, 0.4]],
-        [[11, 0.4]],
-        [[4, -0.4], [11, 0.4], [13, 0.4], [17, 1.2], [21, 0.4], [22, 0.4], [31, 0.4], [35, 0.4], [44, 0.8]],
-        [[2, 0.4], [4, 1.2], [8, 1.2], [13, 0.8], [17, 0.4], [23, 0.4], [29, -0.4], [36, 0.4], [37, -0.4]],
-        [[4, 0.8], [8, -0.4], [15, 0.4], [16, -0.4], [20, 0.4], [24, -0.4], [31, 0.4], [32, -0.4], [38, 0.8], [42, -0.4]],
-        [[4, 0.4], [8, -0.4], [23, 0.4], [26, 0.4], [28, 0.8], [32, 1.2], [36, 0.4], [37, 0.4], [41, 0.4]],
-        [[4, 0.4], [8, 0.8], [17, 0.4], [26, 0.8], [31, 0.4], [33, 0.4], [41, -0.4]],
-      ];
-      const continuationTransfers = usesSharpArticulationContinuation
-        ? originalContinuationTransfers
-        : sharpContinuationTransfers;
-      for (const [eventIndex, delta] of continuationTransfers[rowIndex] ?? []) {
-        if (naturalAdvances[eventIndex] !== undefined) {
-          naturalAdvances[eventIndex] += delta;
-        }
-      }
-    }
-    if (naturalAdvances && usesLessonFifteenSpacing && rowIndex === 6) {
-      const lessonFifteenTransfers: Array<[number, number]> = [
-        [11, 0.4], [13, -1], [15, -0.4], [16, -1.4], [25, 0.4],
-        [27, -1], [28, -0.4], [29, -1], [32, 0.4],
-      ];
-      for (const [eventIndex, delta] of lessonFifteenTransfers) {
-        if (naturalAdvances[eventIndex] !== undefined) {
-          naturalAdvances[eventIndex] += delta;
-        }
-      }
-    }
-    if (naturalAdvances && usesLessonSevenSpacing) {
-      const lessonSevenTransfers: Record<number, Array<[number, number]>> = {
-        7: [[13, 0.4]],
-        9: [[2, 0.4]],
-      };
-      for (const [eventIndex, delta] of lessonSevenTransfers[rowIndex] ?? []) {
-        if (naturalAdvances[eventIndex] !== undefined) {
-          naturalAdvances[eventIndex] += delta;
-        }
-      }
-    }
-    if (naturalAdvances && usesLessonNineSpacing) {
-      const lessonNineTransfers: Record<number, Array<[number, number]>> = {
-        7: [[9, 0.4], [11, -1.4], [14, -1], [19, 0.4]],
-        8: [[16, 0.4]],
-        9: [[1, -1.4], [4, -1], [9, 0.4]],
-        10: [[5, -1], [6, -0.6], [8, -1]],
-        11: [[9, -0.8], [11, 0.4]],
-        12: [[3, 0.4], [5, -0.4], [6, -0.4], [10, 0.4], [13, -0.4], [16, -0.8], [18, 0.4]],
-        13: [[4, -0.4], [10, -0.4], [12, 0.4], [14, -0.4]],
-      };
-      for (const [eventIndex, delta] of lessonNineTransfers[rowIndex] ?? []) {
-        if (naturalAdvances[eventIndex] !== undefined) {
-          naturalAdvances[eventIndex] += delta;
-        }
-      }
-    }
-    if (naturalAdvances && usesLessonFourteenSpacing) {
-      const lessonFourteenTransfers: Record<number, Array<[number, number]>> = {
-        4: [[6, -0.4]],
-        6: [[3, -1], [4, -1]],
-        7: [[3, -1], [13, -1]],
-        9: [[3, -1]],
-      };
-      for (const [eventIndex, delta] of lessonFourteenTransfers[rowIndex] ?? []) {
-        if (naturalAdvances[eventIndex] !== undefined) {
-          naturalAdvances[eventIndex] += delta;
-        }
-      }
-    }
-    const naturalTransitionCorrection = (event: JpsEvent, eventIndex: number) => {
-      if (!usesSustainedOrnamentSpacing) return 0;
-      const measureHasGrace = rowEvents.some((candidate) => candidate.measureIndex === event.measureIndex && Boolean(candidate.graceNotes?.length));
-      if (measureHasGrace && event.code === "5,//)") return 0.02837837838;
-      if (measureHasGrace && event.code === "1//)!" && rowEvents[eventIndex + 1]?.dynamicMark === "pp") return 0.05737704918;
-      return 0;
-    };
-    const lessonFourSecondRowCoordinates = usesLessonFourSpacing && rowIndex === 1
-      ? [
-        83, 126.93569131833, 173.61736334405, 201.07717041801, 234.02893890675,
-        280.71061093248, 321.90032154341, 349.36012861736, 382.31189710611,
-        426.24758842444, 464.69131832797, 492.15112540193, 525.10289389068,
-        571.7845659164, 599.24437299035, 632.1961414791, 678.87781350482,
-        711.82958199357, 744.78135048232, 796.95498392283, 829.90675241158,
-        862.85852090032, 923,
-      ]
       : null;
     const naturalAdvanceTotal = naturalAdvances?.reduce((sum, advance) => sum + advance, 0) ?? 0;
     const fixedGraceClearance = usesGraceNotation
@@ -3596,11 +3472,6 @@ export function renderJpsToSvg(input: string): string {
     let groupedXScaled = !naturalAdvances && rowHasGroupedNotes && !usesSpecialBarNotation && !usesSparseMixedGroupWidths && hasOnlyLeadingMarkersBeforeFirstVisibleBar && groupedNoteStepScaled !== null
       ? BigInt(left) * SVG_DECIMAL_SCALE + groupedNoteStepScaled * BIGINT_14 / BIGINT_TEN
       : null;
-    const syncGroupedX = () => {
-      if (groupedXScaled !== null) {
-        groupedXScaled = decimalStringToScaled(formatSvgNumber(x));
-      }
-    };
     let activeGroup: { startX: number; noteXs: number[]; scaledXs: bigint[] | null; size: number; maxOctave: number; minOctave: number; lastSlashX: number | null; maxSlashCount: number } | null = null;
     let lastNoteX: number | null = null;
     let lastBarX: number | null = null;
@@ -3618,7 +3489,7 @@ export function renderJpsToSvg(input: string): string {
         noteCount <= 24
         || rowEvents.some((event) => event.durationMark.includes(".") && Boolean(event.accidental))
       ))
-      || (usesMezzoPianoNotation && dottedNoteCount > 0 && rowEvents.some((event) => event.code === "7,,//)"));
+      || (usesMezzoPianoNotation && dottedNoteCount > 0 && rowEvents.some((event) => event.octave <= -2 && event.durationMark === "//" && Boolean(event.slurEndCount)));
     let measureBeatProgress = 0;
     let mixedBeamProgress = 0;
     let mixedBeamStartX: number | null = null;
@@ -3697,7 +3568,7 @@ export function renderJpsToSvg(input: string): string {
           - (event.hairpinDefaultOffset || activeHairpin.defaultOffset ? 30 : 38)
           - activeHairpin.octave * 8
           - ornamentHairpinClearance
-          - (usesLegacyArticulationSpacing && activeHairpin.octave > 0 ? 12 : 0);
+          - (usesArticulationSpacing && activeHairpin.octave > 0 ? 12 : 0);
       const startSpread = activeHairpin.type === "diminuendo" ? 5 : 0;
       const endSpread = activeHairpin.type === "crescendo" ? 5 : 0;
       expressionChildren.push(`<line x1="${formatSvgNumber(startX)}" y1="${formatSvgNumber(centerY + startSpread)}" x2="${formatSvgNumber(endX)}" y2="${formatSvgNumber(centerY + endSpread)}" stroke-width="1" stroke="#1b1b1b" fill="none" ></line>`);
@@ -3706,12 +3577,6 @@ export function renderJpsToSvg(input: string): string {
     };
 
     rowEvents.forEach((event, eventIndex) => {
-      const lessonFourX = lessonFourSecondRowCoordinates?.[eventIndex];
-      if (lessonFourX !== undefined) {
-        x = lessonFourX;
-        rawNaturalX = lessonFourX;
-        naturalXText = String(lessonFourX);
-      }
       const isLeadingBar = hasOnlyLeadingMarkersBeforeFirstVisibleBar && eventIndex === firstVisibleBarIndex;
       const isClosingBar = eventIndex === lastVisibleBarIndex;
       const compactProseX = isCompactProseRow
@@ -3740,20 +3605,9 @@ export function renderJpsToSvg(input: string): string {
                 ? x - groupedNoteStep * 0.1
                 : x - (hasCustomBeatControls ? compactNoteStep * 0.1 : internalBarOffset));
         if (!isHiddenBar) {
-          const uncorrectedBarXValue = naturalAdvances && !isEndBar && !isClosingBar ? naturalXText : barX;
-          const barXValue = usesLegacyArticulationSpacing
-            && !usesSharpArticulationContinuation
-            && rowIndex === 4
-            && eventIndex === 22
-            ? "771.70967741935"
-            : usesLessonFourteenSpacing && rowIndex === 7 && eventIndex === 13
-              ? formatNaturalPrimaryCoordinate(x - naturalScale, usesAccompanimentNotation, usesGraceNotation, rowHasAnnotations, usesSpecialBarNotation)
-            : uncorrectedBarXValue;
+          const barXValue = naturalAdvances && !isEndBar && !isClosingBar ? naturalXText : barX;
           const barGlyph = event.code === "|w" ? "xiaojiexian_weibu" : event.code.startsWith("|z") ? "xunhuan_zuo" : event.code.startsWith("|y") ? "xunhuan_you" : isEndBar ? "jieshufu" : "xiaojiexian";
-          const renderedBarCode = usesLegacyArticulationSpacing && rowIndex === 9 && eventIndex === 33
-            ? `${event.code})`
-            : event.code;
-          svgChildren.push(svgUse(barXValue, rowY, barGlyph, ` notepos="${event.notepos}" time="0" audio="" code="${escapeXmlAttribute(renderedBarCode)}"`));
+          svgChildren.push(svgUse(barXValue, rowY, barGlyph, ` notepos="${event.notepos}" time="0" audio="" code="${escapeXmlAttribute(event.code)}"`));
           if (event.specialBarMarker) {
             const specialBarChild = svgUse(barXValue, rowY, `xiaojiexian_${event.specialBarMarker}`, "");
             naturalPitchDecorationChildren.push(specialBarChild);
@@ -3791,7 +3645,7 @@ export function renderJpsToSvg(input: string): string {
           pushTemporaryMeter(svgChildren, naturalAdvances ? formatSignificantSvgNumber(rawNaturalX + naturalScale * 2) : barX + 11, rowY, event.annotation);
         }
         if (naturalAdvances) {
-          x += naturalAdvances[eventIndex] * naturalScale + trailingGraceClearancePixels(event) + frontGraceClearancePixels(rowEvents[eventIndex + 1]) - naturalTransitionCorrection(event, eventIndex);
+          x += naturalAdvances[eventIndex] * naturalScale + trailingGraceClearancePixels(event) + frontGraceClearancePixels(rowEvents[eventIndex + 1]);
           rawNaturalX = x;
           naturalXText = formatNaturalPrimaryCoordinate(x, usesAccompanimentNotation, usesGraceNotation, rowHasAnnotations, usesSpecialBarNotation, Boolean(rowEvents[eventIndex + 1]?.accidental));
         } else if (
@@ -3814,7 +3668,6 @@ export function renderJpsToSvg(input: string): string {
                 ? rowHasGroupedNotes || rowIsCompactPlainDense || isCompactAnnotatedNoteRow ? 0 : barAdvance
               : hasCustomBeatControls ? compactNoteStep * 1.3 : barAdvance;
         }
-        syncGroupedX();
         return;
       }
 
@@ -3838,26 +3691,12 @@ export function renderJpsToSvg(input: string): string {
         x += rowHasGroupedNotes ? groupedNoteStep * 1.5 : 54;
       } else if (event.type === "note") {
         let deferredDynamicChild: string | null = null;
-        const naturalGeometryCorrection = naturalAdvances
-          ? usesLegacyArticulationSpacing
-            ? ({
-              "603.89528795812": -0.000000000001,
-              "701.84057971014": 0.000000000001,
-            } as Record<string, number>)[x.toFixed(11)] ?? 0
-            : 0
-          : 0;
         const noteXText = groupedXScaled !== null && event.groupSize
           ? formatScaledSvgNumber(groupedXScaled)
           : naturalAdvances
-            ? usesLegacyArticulationSpacing && naturalXText === "847.54940711463"
-              ? "847.54940711462"
-              : naturalGeometryCorrection
-              ? formatNaturalPrimaryCoordinate(x + naturalGeometryCorrection, usesAccompanimentNotation, usesGraceNotation, rowHasAnnotations, usesSpecialBarNotation)
-              : event.audio === "0" && naturalXText === "501.42570281124"
-              ? "501.42570281125"
-              : naturalXText
+            ? naturalXText
             : formatSvgNumber(x);
-        const noteX = groupedXScaled !== null && event.groupSize ? Number(noteXText) : x + naturalGeometryCorrection;
+        const noteX = groupedXScaled !== null && event.groupSize ? Number(noteXText) : x;
         const glyph = event.pitch === null ? (event.raw.startsWith("8") ? "shuzi_b_8" : "shuzi_b_0") : `shuzi_b_${event.pitch}`;
         if (!event.isHiddenRest) {
           svgChildren.push(svgUse(noteXText, rowY, glyph, ` time="${formatTimeValue(event.time, event.groupSize)}" audio="${escapeXmlAttribute(event.audio ?? "")}" notepos="${event.notepos}" code="${escapeXmlAttribute(event.code)}"`));
@@ -3952,7 +3791,7 @@ export function renderJpsToSvg(input: string): string {
             && event.durationMark === "///"
             ? 4
             : 0;
-          const lowerOctaveStep = usesLegacyArticulationSpacing || usesMezzoPianoNotation || event.octave <= -2 ? 6 : 8;
+          const lowerOctaveStep = usesArticulationSpacing || usesMezzoPianoNotation || event.octave <= -2 ? 6 : 8;
           const octaveY = event.octave > 0 ? rowY - octaveIndex * 8 : rowY + lowerOctaveBaseOffset + annotatedSlurClearance + tertiaryLowSlurClearance + octaveIndex * lowerOctaveStep;
           const octaveXValue = deferPitchDecorations && event.pitch !== "4"
             ? noteXText
@@ -4168,23 +4007,14 @@ export function renderJpsToSvg(input: string): string {
             groupedDecorationChildren.push(...slurChildren);
           }
         }
-        const duplicatesLegacySplitSlur = usesLegacyArticulationSpacing
-          && rowIndex === 9
-          && eventIndex === 34
-          && ordinarySlurs.length > 0;
-        if (duplicatesLegacySplitSlur) {
-          const splitParent = ordinarySlurs[ordinarySlurs.length - 1];
-          splitParent.splitBeforeX = (lastBarX ?? noteX) - 5;
-          splitParent.splitStartX = noteX;
-        }
-        if (event.slurStartCount && !duplicatesLegacySplitSlur) {
+        if (event.slurStartCount) {
           ordinarySlurs.forEach((slur) => {
             if (slur.depth === 0) {
               slur.hasNestedChild = true;
             }
           });
         }
-        for (let slurStartIndex = 0; slurStartIndex < (duplicatesLegacySplitSlur ? 0 : event.slurStartCount ?? 0); slurStartIndex += 1) {
+        for (let slurStartIndex = 0; slurStartIndex < (event.slurStartCount ?? 0); slurStartIndex += 1) {
           ordinarySlurs.push({
             x: noteX,
             rowY,
@@ -4197,7 +4027,7 @@ export function renderJpsToSvg(input: string): string {
               ? 7
               : event.articulations?.includes("hx")
                 ? 5
-                : rowIndex === 4 && rowEvents[eventIndex - 1]?.articulations?.includes("bc")
+                : rowEvents[eventIndex - 1]?.articulations?.includes("bc")
                   ? 2
                   : 0,
             crossesBar: false,
@@ -4280,7 +4110,7 @@ export function renderJpsToSvg(input: string): string {
 
       if (rowHasGroupedNotes && event.type === "note" && event.groupSize) {
         if (naturalAdvances) {
-          x += naturalAdvances[eventIndex] * naturalScale + trailingGraceClearancePixels(event) + frontGraceClearancePixels(rowEvents[eventIndex + 1]) - naturalTransitionCorrection(event, eventIndex);
+          x += naturalAdvances[eventIndex] * naturalScale + trailingGraceClearancePixels(event) + frontGraceClearancePixels(rowEvents[eventIndex + 1]);
           rawNaturalX = x;
           naturalXText = formatNaturalPrimaryCoordinate(x, usesAccompanimentNotation, usesGraceNotation, rowHasAnnotations, usesSpecialBarNotation, Boolean(event.accidental));
         } else if (groupedXScaled !== null && groupedNoteStepScaled !== null) {
@@ -4407,11 +4237,12 @@ export function renderJpsToSvg(input: string): string {
         const measureSlashNoteCount = usesMezzoPianoNotation
           ? rowEvents.filter((candidate) => candidate.measureIndex === event.measureIndex && candidate.durationMark.includes("/")).length
           : 0;
-        const measureFirstSlashCode = usesMezzoPianoNotation
-          ? rowEvents.find((candidate) => candidate.measureIndex === event.measureIndex && candidate.durationMark.includes("/"))?.code
+        const measureFirstSlashEvent = usesMezzoPianoNotation
+          ? rowEvents.find((candidate) => candidate.measureIndex === event.measureIndex && candidate.durationMark.includes("/"))
           : undefined;
         const endsSustainedProfileAccidentalPair = usesSustainedOrnamentSpacing
-          && event.code === "5//)"
+          && event.durationMark === "//"
+          && Boolean(event.slurEndCount)
           && nextEvent?.durationMark === "/"
           && rowEvents[eventIndex + 2]?.durationMark === "///";
         const carriesPrimaryIntoTertiarySlur = usesSustainedOrnamentSpacing
@@ -4419,7 +4250,10 @@ export function renderJpsToSvg(input: string): string {
           && nextEvent?.durationMark === "///"
           && Boolean(nextEvent.slurStartCount);
         const splitsSustainedPrimaryBeam = usesSustainedOrnamentSpacing
-          && ["5,//)", "1///)"].includes(event.code)
+          && (
+            (event.durationMark === "//" && Boolean(event.slurEndCount) && event.octave < 0)
+            || (event.durationMark === "///" && Boolean(event.slurEndCount))
+          )
           && rowEvents.some((candidate) => candidate.measureIndex === event.measureIndex && Boolean(candidate.graceNotes?.length));
         if (splitsSustainedPrimaryBeam) {
           flushMixedBeam();
@@ -4457,12 +4291,12 @@ export function renderJpsToSvg(input: string): string {
               // run that follows. Both corpus occurrences of a rest flushing a
               // single-note beam here are covered - memory-from-cats.jps's rest is
               // followed by a plain note and keeps its own short underline, while
-              // hejiayi-barcarolle.jps's is followed by a slur opening and joins.
+              // hejiayi-六月船歌-barcarolle.jps's is followed by a slur opening and joins.
               (event.pitch === null && !nextEvent?.slurStartCount)
               || (
                 event.slurEndCount
                 && !usesGraceNotation
-                && measureFirstSlashCode !== "5,//)"
+                && !((measureFirstSlashEvent?.octave ?? 0) < 0 && measureFirstSlashEvent?.durationMark === "//" && Boolean(measureFirstSlashEvent?.slurEndCount))
               )
             )
             || endsMeasure
@@ -4481,10 +4315,9 @@ export function renderJpsToSvg(input: string): string {
       }
 
       if (naturalAdvances) {
-        x += naturalAdvances[eventIndex] * naturalScale + trailingGraceClearancePixels(event) + frontGraceClearancePixels(rowEvents[eventIndex + 1]) - naturalTransitionCorrection(event, eventIndex);
+        x += naturalAdvances[eventIndex] * naturalScale + trailingGraceClearancePixels(event) + frontGraceClearancePixels(rowEvents[eventIndex + 1]);
         rawNaturalX = x;
         naturalXText = formatNaturalPrimaryCoordinate(x, usesAccompanimentNotation, usesGraceNotation, rowHasAnnotations, usesSpecialBarNotation, Boolean(event.accidental));
-        syncGroupedX();
         return;
       }
 
@@ -4501,7 +4334,6 @@ export function renderJpsToSvg(input: string): string {
       }
 
       x += event.time * unit;
-      syncGroupedX();
     });
     flushMixedBeam();
 
@@ -4568,13 +4400,19 @@ function defaultGlyphDefs(usedGlyphIds: string[], generatedGlyphDefs: Record<str
   const generatedGlyphIds = usedGlyphIds.filter((glyphId) => Boolean(generatedGlyphDefs[glyphId]));
   const orderedGlyphIds: string[] = [];
   usedGlyphIds.forEach((glyphId) => {
-    const glyphDef = generatedGlyphDefs[glyphId] ?? EXTRA_GLYPH_DEFS[glyphId];
-    if (glyphDef) {
-      Array.from(glyphDef.matchAll(/xlink:href="#([^"]+)"/g)).forEach((match) => {
+    if (generatedGlyphDefs[glyphId]) {
+      Array.from(generatedGlyphDefs[glyphId].matchAll(/xlink:href="#([^"]+)"/g)).forEach((match) => {
         if (!orderedGlyphIds.includes(match[1])) orderedGlyphIds.push(match[1]);
       });
+    } else {
+      const extraGlyphDef = EXTRA_GLYPH_DEFS[glyphId];
+      if (extraGlyphDef) {
+        Array.from(extraGlyphDef.matchAll(/xlink:href="#([^"]+)"/g)).forEach((match) => {
+          if (!orderedGlyphIds.includes(match[1])) orderedGlyphIds.push(match[1]);
+        });
+      }
+      if (!orderedGlyphIds.includes(glyphId)) orderedGlyphIds.push(glyphId);
     }
-    if (!orderedGlyphIds.includes(glyphId)) orderedGlyphIds.push(glyphId);
   });
   orderedGlyphIds.push(...generatedGlyphIds);
   const firstGroupedGlyphIndex = orderedGlyphIds.findIndex((glyphId) => glyphId.startsWith("lianyin_shuzi_"));
@@ -4667,7 +4505,7 @@ function formatSvgNumber(value: number): string {
   }
 
   const formattedValue = formatOracleDecimal(value);
-  // Row 6 of hejiayi-dream-AlternativeKey.jps reaches its x by a running sum of
+  // Row 6 of hejiayi-梦幻曲-AlternativeKey.jps reaches its x by a running sum of
   // `advance * naturalScale`, which lands exactly one ulp below the value the oracle
   // computes by scaling the accumulated advance total once. The formatted string is
   // ambiguous — sometime-when-it-rains-FixedDo* produce the same 14-digit text from the
@@ -4813,7 +4651,7 @@ function formatNaturalPrimaryCoordinate(value: number, usesAccompanimentSpacing 
     return "400.76744186046";
   }
   // 753.4958677686 is an exact rational the renderer reproduces correctly. The table
-  // below maps it to ...859 for 047-keketuodemuyangren.jps, whose note at that x has no
+  // below maps it to ...859 for 047-可可托海的牧羊人.jps, whose note at that x has no
   // accidental; the note here does, and its oracle keeps the unrounded value.
   if (eventHasAccidental && formattedValue === "753.4958677686") {
     return formattedValue;
