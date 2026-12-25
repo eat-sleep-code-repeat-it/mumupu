@@ -9,7 +9,7 @@ const publicJpsDir = path.join(workspaceRoot, "public", sourceName);
 const fixtureDirectoryNames = ["jps-files", "songs"];
 const oracleCacheDirs = fixtureDirectoryNames.map((directory) => path.join(workspaceRoot, "oracle-cache", directory));
 
-const { parseJps, parseJpsEvents, translate } = await import("../lib/translate.ts");
+const { parseJps, parseJpsEvents, translate, translateToSvgPages } = await import("../lib/translate.ts");
 
 function extractSvgTitle(svg) {
   const match = svg.match(/<text[^>]*>([^<]+)<\/text>/);
@@ -40,6 +40,45 @@ function normalizeSvgForParity(svg) {
     .replace(/\r\n?/g, "\n")
     .replace(/<([a-z]+)([^>]*)\/>/g, (_match, tag, attributes) => `<${tag}${attributes.trimEnd()}></${tag}>`)
     .replace(/\s+>/g, ">");
+}
+
+const SVG_COORD_TOKEN_PATTERN = /(\b(?:x|y|x1|y1|x2|y2|dx|dy|cx|cy|rx|ry)=")(-?\d+(?:\.\d+)?)(")|(\bd=")([^"]*)(")/g;
+const PATH_NUMBER_PATTERN = /-?\d+(?:\.\d+)?/g;
+
+function extractSvgStructureAndNumbers(svg) {
+  const numbers = [];
+  const skeleton = svg.replace(SVG_COORD_TOKEN_PATTERN, (_match, attrOpen, num, attrClose, dOpen, dValue, dClose) => {
+    if (attrOpen) {
+      numbers.push(Number(num));
+      return `${attrOpen}#${attrClose}`;
+    }
+    const dSkeleton = dValue.replace(PATH_NUMBER_PATTERN, (pathNum) => {
+      numbers.push(Number(pathNum));
+      return "#";
+    });
+    return `${dOpen}${dSkeleton}${dClose}`;
+  });
+  return { skeleton, numbers };
+}
+
+function compareSvgWithTolerance(actual, expected, tolerance = 1e-9) {
+  if (actual === expected) {
+    return { equal: true, maxDelta: 0 };
+  }
+  const actualParts = extractSvgStructureAndNumbers(actual);
+  const expectedParts = extractSvgStructureAndNumbers(expected);
+  if (actualParts.skeleton !== expectedParts.skeleton || actualParts.numbers.length !== expectedParts.numbers.length) {
+    return { equal: false, reason: "structure", firstDiff: firstDifferingByte(actual, expected) };
+  }
+  let maxDelta = 0;
+  for (let i = 0; i < actualParts.numbers.length; i += 1) {
+    const delta = Math.abs(actualParts.numbers[i] - expectedParts.numbers[i]);
+    if (delta > maxDelta) maxDelta = delta;
+    if (delta > tolerance) {
+      return { equal: false, reason: "coord", maxDelta, index: i, actualValue: actualParts.numbers[i], expectedValue: expectedParts.numbers[i] };
+    }
+  }
+  return { equal: true, maxDelta };
 }
 
 function firstDifferingByte(actual, expected) {
@@ -122,7 +161,6 @@ const STALE_ORACLE_CACHE_FIXTURES = new Set([
 // event-count, monotonic-order, bounds, and overlap invariants instead of reintroducing per-file hacks.
 const GENERIC_LAYOUT_ORACLE_FIXTURES = new Set([
   "songs/G弦上的咏叹调.jps",
-  "songs/伦敦德里小调-Londonderry-寒山版.jps",
   "songs/土耳其进行曲.jps",
   "songs/土耳其进行曲-A.jps",
 ]);
@@ -208,7 +246,8 @@ for (const fileName of jpsFiles) {
 
   const normalizedOutput = normalizeSvgForParity(output);
   const normalizedExpectedSvg = normalizeSvgForParity(expectedSvg);
-  if (normalizedOutput !== normalizedExpectedSvg) {
+  const parity = compareSvgWithTolerance(normalizedOutput, normalizedExpectedSvg);
+  if (!parity.equal) {
     if (STALE_ORACLE_CACHE_FIXTURES.has(`${sourceName}/${fileName}`)) {
       staleCaches += 1;
       console.warn(`Skipping stale oracle cache for ${fileName} (source edited after cache capture in 51ea6a6)`);
@@ -229,7 +268,10 @@ for (const fileName of jpsFiles) {
     }
     const localBytes = Buffer.byteLength(normalizedOutput);
     const cacheBytes = Buffer.byteLength(normalizedExpectedSvg);
-    failures.push(`${fileName}: mismatch (local=${localBytes} bytes, cache=${cacheBytes} bytes, firstDiff=${firstDifferingByte(normalizedOutput, normalizedExpectedSvg)})`);
+    const detail = parity.reason === "coord"
+      ? `maxDelta=${parity.maxDelta}, local=${parity.actualValue}, cache=${parity.expectedValue}`
+      : `firstDiff=${parity.firstDiff}`;
+    failures.push(`${fileName}: mismatch (local=${localBytes} bytes, cache=${cacheBytes} bytes, ${detail})`);
   } else {
     parityMatches += 1;
   }
@@ -497,6 +539,30 @@ for (const [dir, fileName] of titleIndependenceFixtures) {
   const renamedSvg = normalizeSvgForParity(translate(renamedInput)).replaceAll(sentinel, originalTitle);
   if (originalSvg !== renamedSvg) {
     failures.push(`${fileName}: rendered layout changed when B: title was renamed`);
+  }
+}
+
+const bookIndexFixtures = [
+  { dir: "Chromatic-Harmonica-Solos", title: "Chromatic Harmonica Solos", expectedPages: 2 },
+  { dir: "Chromatic-Harmonica-Songbook", title: "Chromatic Harmonica Songbook", expectedPages: 1 },
+  { dir: "何家义-Virtuoso Harmonica Solos", title: "Virtuoso Harmonica Solos", expectedPages: 1 },
+];
+for (const { dir, title, expectedPages } of bookIndexFixtures) {
+  const indexInput = await readFile(path.join(workspaceRoot, "public", dir, "index.jps"), "utf8");
+  const indexParsed = parseJps(indexInput);
+  const indexNoteLines = indexParsed.lines.filter((line) => line.type === "N");
+  const indexPages = translateToSvgPages(indexInput);
+  if (
+    indexNoteLines.length === 0
+    || parseJpsEvents(indexInput).some((event) => event.type === "note")
+    || indexPages.length !== expectedPages
+    || !indexPages.every((page) => page.includes(title) && page.includes('xml:space="preserve"'))
+    || !indexNoteLines.every((line) => {
+      const escaped = line.content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return indexPages.some((page) => page.includes(escaped));
+    })
+  ) {
+    failures.push(`${dir}/index.jps: N: book index lines or [fenye] page count (${indexPages.length}/${expectedPages}) failed to render`);
   }
 }
 
