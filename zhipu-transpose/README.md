@@ -19,13 +19,13 @@
 //   2   2   1   2   2   2   1   2  2   1   2   2   2    1 
 
 // adjust 2 half-note up: C => D
-python zhipu-transpose.py -a 2 -i songs/LondonderryAir.jps
+python zhipu-transpose.py -a 2 -i songs/伦敦德里小调-LondonderryAir.jps
 
 // adjust -5 half-note down: F <= C 
-python zhipu-transpose.py -a -5 -i songs/LondonderryAir.jps
+python zhipu-transpose.py -a -5 -i songs/伦敦德里小调-LondonderryAir.jps
 
 // adjust -5 half-note down: G <= C 
-python zhipu-transpose.py -a -7 -i songs/LondonderryAir.jps
+python zhipu-transpose.py -a -7 -i songs/伦敦德里小调-LondonderryAir.jps
 
 ```
 
@@ -43,12 +43,12 @@ python zhipu-transpose.py -a -7 -i songs/LondonderryAir.jps
 
 cd mumupu
 
-# Transpose all the notes (in ./public/songs/Londonderry.jps file) down by 7 half steps
-node scripts/transpose.mjs -a -7 -i ./public/songs/Londonderry.jps
+# Transpose all the notes (in ./public/songs/伦敦德里小调.jps file) down by 7 half steps
+node scripts/transpose.mjs -a -7 -i ./public/songs/伦敦德里小调.jps
 
-# Lower every note (in ./public/songs/Londonderry.jps file) by seven half steps
+# Lower every note (in ./public/songs/伦敦德里小调.jps file) by seven half steps
 #     and save to a file <output-jps-file-name>
-node scripts/transpose.mjs -a -7 -i ./public/songs/Londonderry.jps  -o <output-jps-file-name>
+node scripts/transpose.mjs -a -7 -i ./public/songs/伦敦德里小调.jps  -o <output-jps-file-name>
 
 ```
 

@@ -64,10 +64,10 @@ You can transpose Zhipu/JPS note scripts by semitone adjustment either from CLI 
 
 ```bash
 # Print transposed result to stdout
-pnpm transpose -- -a -1 -i public/songs/Londonderry.jps
+pnpm transpose -- -a -1 -i public/songs/伦敦德里小调.jps
 
 # Save transposed result to file
-pnpm transpose -- -a 1 -i public/songs/Londonderry.jps -o out.jps
+pnpm transpose -- -a 1 -i public/songs/伦敦德里小调.jps -o out.jps
 ```
 
 ### API usage
